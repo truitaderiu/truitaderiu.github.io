@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>truitaderiu — Projectes vibecodejats</title>
+  <meta name="description" content="Recull de projectes vibecodejats i de codi obert: Temps, Aritmètic i GoTelem.">
+  <meta property="og:title" content="truitaderiu — Projectes vibecodejats">
+  <meta property="og:description" content="Eines i aplicacions petites, útils i de codi obert: Temps, Aritmètic i GoTelem.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://truitaderiu.github.io/">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23111827'/%3E%3Cpath d='M8 18c3-4 6-4 8 0s5 4 8 0' fill='none' stroke='%2338bdf8' stroke-width='2.6' stroke-linecap='round'/%3E%3Ccircle cx='16' cy='11' r='2.2' fill='%23f8fafc'/%3E%3C/svg%3E">
+  <style>
+    :root {
+      --bg: #fafafa;
+      --surface: #ffffff;
+      --border: #e5e7eb;
+      --border-hover: #cbd5e1;
+      --text: #111827;
+      --text-muted: #4b5563;
+      --text-subtle: #6b7280;
+      --tag-bg: #f3f4f6;
+      --tag-text: #374151;
+      --btn-primary-bg: #111827;
+      --btn-primary-text: #ffffff;
+      --btn-primary-hover: #1f2937;
+      --btn-secondary-bg: transparent;
+      --btn-secondary-border: #d1d5db;
+      --btn-secondary-text: #111827;
+      --btn-secondary-hover: #f3f4f6;
+      --accent-temps: #0284c7;
+      --accent-aritmetic: #7c3aed;
+      --accent-gotelem: #ea580c;
+      --shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+      --shadow-hover: 0 8px 24px rgba(17, 24, 39, 0.07);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0b0d11;
+        --surface: #13161d;
+        --border: #232834;
+        --border-hover: #374151;
+        --text: #f3f4f6;
+        --text-muted: #9ca3af;
+        --text-subtle: #6b7280;
+        --tag-bg: #1c212b;
+        --tag-text: #cbd5e1;
+        --btn-primary-bg: #f3f4f6;
+        --btn-primary-text: #0b0d11;
+        --btn-primary-hover: #ffffff;
+        --btn-secondary-bg: transparent;
+        --btn-secondary-border: #2e3545;
+        --btn-secondary-text: #e5e7eb;
+        --btn-secondary-hover: #1c212b;
+        --accent-temps: #38bdf8;
+        --accent-aritmetic: #a78bfa;
+        --accent-gotelem: #fb923c;
+        --shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+        --shadow-hover: 0 10px 28px rgba(0, 0, 0, 0.35);
+      }
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 4rem 1.25rem 3rem;
+    }
+
+    main {
+      width: 100%;
+      max-width: 740px;
+    }
+
+    header {
+      margin-bottom: 3rem;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      background: var(--tag-bg);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 0.25rem 0.75rem;
+      margin-bottom: 1.15rem;
+    }
+
+    .badge-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent-temps);
+      display: inline-block;
+    }
+
+    h1 {
+      font-size: clamp(1.9rem, 4vw, 2.5rem);
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      line-height: 1.15;
+      margin-bottom: 0.9rem;
+    }
+
+    .intro {
+      font-size: 1.05rem;
+      color: var(--text-muted);
+      max-width: 62ch;
+    }
+
+    .intro strong {
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    .projects {
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 1.5rem 1.65rem;
+      box-shadow: var(--shadow);
+      transition: border-color 0.18s ease, transform 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .card:hover {
+      border-color: var(--border-hover);
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-hover);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      margin-bottom: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    .card-title-group {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .icon-box {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      border: 1px solid var(--border);
+      background: var(--bg);
+    }
+
+    .icon-temps { color: var(--accent-temps); }
+    .icon-aritmetic { color: var(--accent-aritmetic); }
+    .icon-gotelem { color: var(--accent-gotelem); }
+
+    .card h2 {
+      font-size: 1.25rem;
+      font-weight: 650;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+    }
+
+    .platform {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.75rem;
+      color: var(--text-subtle);
+      background: var(--tag-bg);
+      padding: 0.2rem 0.6rem;
+      border-radius: 6px;
+    }
+
+    .card-desc {
+      color: var(--text-muted);
+      font-size: 0.97rem;
+      margin-bottom: 1.1rem;
+    }
+
+    .tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .tag {
+      font-size: 0.78rem;
+      color: var(--tag-text);
+      background: var(--tag-bg);
+      padding: 0.2rem 0.6rem;
+      border-radius: 6px;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.65rem;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      font-size: 0.88rem;
+      font-weight: 550;
+      text-decoration: none;
+      padding: 0.5rem 0.95rem;
+      border-radius: 9px;
+      transition: background-color 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
+    }
+
+    .btn-primary {
+      background: var(--btn-primary-bg);
+      color: var(--btn-primary-text);
+    }
+
+    .btn-primary:hover {
+      background: var(--btn-primary-hover);
+    }
+
+    .btn-secondary {
+      background: var(--btn-secondary-bg);
+      color: var(--btn-secondary-text);
+      border: 1px solid var(--btn-secondary-border);
+    }
+
+    .btn-secondary:hover {
+      background: var(--btn-secondary-hover);
+    }
+
+    footer {
+      width: 100%;
+      max-width: 740px;
+      margin-top: 3.5rem;
+      padding-top: 1.5rem;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      font-size: 0.85rem;
+      color: var(--text-subtle);
+    }
+
+    footer a {
+      color: var(--text-muted);
+      text-decoration: none;
+    }
+
+    footer a:hover {
+      color: var(--text);
+      text-decoration: underline;
+    }
+
+    @media (max-width: 540px) {
+      body {
+        padding: 2.5rem 1rem 2rem;
+      }
+
+      .card {
+        padding: 1.25rem 1.25rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <div class="badge">
+        <span class="badge-dot" aria-hidden="true"></span>
+        <span>truitaderiu · vibecoding</span>
+      </div>
+      <h1>Projectes vibecodejats</h1>
+      <p class="intro">
+        Un petit recull d'aplicacions i eines de codi obert fetes amb <strong>vibecoding</strong> — construïdes amb ajuda d'IA per resoldre necessitats reals del dia a dia, sense anuncis ni complicacions innecessàries.
+      </p>
+    </header>
+
+    <section class="projects" aria-label="Llista de projectes">
+      <article class="card">
+        <div class="card-header">
+          <div class="card-title-group">
+            <div class="icon-box icon-temps" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 2v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="M20 12h2"/><path d="m19.07 4.93-1.41 1.41"/>
+                <path d="M15.947 12.65a4 4 0 0 0-5.925-4.128"/>
+                <path d="M13 22H7a5 5 0 1 1 4.9-6H13a3 3 0 0 1 0 6Z"/>
+              </svg>
+            </div>
+            <h2>Temps</h2>
+          </div>
+          <span class="platform">Android · Kotlin</span>
+        </div>
+        <p class="card-desc">
+          Aplicació meteorològica nativa per a Android en català. Fusiona previsions multimodel (AROME HD, ECMWF IFS i ICON-EU) amb dades en directe de les estacions XEMA del Meteocat, radar de precipitació interactiu, fons dinàmics i widgets de pantalla d'inici.
+        </p>
+        <div class="tags">
+          <span class="tag">Jetpack Compose</span>
+          <span class="tag">Meteocat XEMA</span>
+          <span class="tag">Open-Meteo</span>
+          <span class="tag">Radar RainViewer</span>
+        </div>
+        <div class="actions">
+          <a class="btn btn-primary" href="https://github.com/truitaderiu/Temps" target="_blank" rel="noopener">
+            Veure a GitHub ↗
+          </a>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="card-header">
+          <div class="card-title-group">
+            <div class="icon-box icon-aritmetic" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="5" y1="9" x2="19" y2="9"/>
+                <line x1="5" y1="15" x2="19" y2="15"/>
+              </svg>
+            </div>
+            <h2>Aritmètic</h2>
+          </div>
+          <span class="platform">Web · Client-side</span>
+        </div>
+        <p class="card-desc">
+          Pissarra matemàtica interactiva al navegador amb càlculs automàtics en català. Combina escriptura fluida en LaTeX, motor simbòlic-numèric tolerant a errors, gràfica cartesiana 2D, exportació a PDF i sincronització privada amb Google Drive.
+        </p>
+        <div class="tags">
+          <span class="tag">LaTeX / MathLive</span>
+          <span class="tag">Càlcul automàtic</span>
+          <span class="tag">Gràfiques 2D</span>
+          <span class="tag">Exportació PDF</span>
+        </div>
+        <div class="actions">
+          <a class="btn btn-primary" href="https://truitaderiu.github.io/Aritmetic/" target="_blank" rel="noopener">
+            Obre Aritmètic ↗
+          </a>
+          <a class="btn btn-secondary" href="https://github.com/truitaderiu/Aritmetic" target="_blank" rel="noopener">
+            GitHub
+          </a>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="card-header">
+          <div class="card-title-group">
+            <div class="icon-box icon-gotelem" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 14l4-4"/>
+                <path d="M3.34 19a10 10 0 1 1 17.32 0"/>
+              </svg>
+            </div>
+            <h2>GoTelem</h2>
+          </div>
+          <span class="platform">Web &amp; Local GPU</span>
+        </div>
+        <p class="card-desc">
+          Estudi de codi obert per extreure telemetria de vídeos GoPro (Hero 5–13), reenquadrar lents digitals 8:7 (SuperView, HyperView, Linear i Horizon Lock 360°), reparar pistes GPS i superposar ginys HUD de retransmissió directament al navegador o en local amb FFmpeg.
+        </p>
+        <div class="tags">
+          <span class="tag">GoPro GPMF</span>
+          <span class="tag">Lents 8:7 WebGL2</span>
+          <span class="tag">Reparació GPS</span>
+          <span class="tag">Overlays HUD</span>
+        </div>
+        <div class="actions">
+          <a class="btn btn-primary" href="https://truitaderiu.github.io/GoTelem/" target="_blank" rel="noopener">
+            Obre GoTelem ↗
+          </a>
+          <a class="btn btn-secondary" href="https://github.com/truitaderiu/GoTelem" target="_blank" rel="noopener">
+            GitHub
+          </a>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <footer>
+    <span>Fet amb vibecoding per <a href="https://github.com/truitaderiu" target="_blank" rel="noopener">@truitaderiu</a></span>
+    <a href="https://github.com/truitaderiu?tab=repositories" target="_blank" rel="noopener">Tots els repositoris →</a>
+  </footer>
+</body>
+</html>
