@@ -4,9 +4,9 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>truitaderiu — Projectes vibecodejats</title>
-  <meta name="description" content="Projectes vibecodejats i de codi obert de truitaderiu: Temps, Aritmètic i GoTelem.">
+  <meta name="description" content="Projectes vibecodejats i de codi obert de truitaderiu: Temps, Aritmètic, GoTelem i Karaoke Studio.">
   <meta property="og:title" content="truitaderiu — Projectes vibecodejats">
-  <meta property="og:description" content="Projectes vibecodejats i de codi obert: Temps, Aritmètic i GoTelem.">
+  <meta property="og:description" content="Projectes vibecodejats i de codi obert: Temps, Aritmètic, GoTelem i Karaoke Studio.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://truitaderiu.github.io/">
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230f1720'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='Georgia,serif' font-size='18' fill='%23f7f9fa'%3Et%3C/text%3E%3C/svg%3E">
@@ -126,23 +126,24 @@
 
     .grid {
       display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       border-bottom: 1px solid var(--rule);
     }
 
     .col {
-      padding: 2.15rem 2rem 2.15rem 0;
+      padding: 2.15rem 2.25rem 2.15rem 0;
       display: flex;
       flex-direction: column;
     }
 
-    .col + .col {
-      padding-left: 2rem;
+    .col:nth-child(even) {
+      padding-left: 2.25rem;
+      padding-right: 0;
       border-left: 1px solid var(--rule);
     }
 
-    .col:last-child {
-      padding-right: 0;
+    .col:nth-child(n + 3) {
+      border-top: 1px solid var(--rule);
     }
 
     .col-head {
@@ -283,8 +284,8 @@
       }
 
       .col,
-      .col + .col,
-      .col:last-child {
+      .col:nth-child(even),
+      .col:nth-child(n + 3) {
         padding: 1.6rem 0;
         border-left: none;
       }
@@ -347,6 +348,21 @@
         <div class="links">
           <a class="primary" href="https://truitaderiu.github.io/GoTelem/" target="_blank" rel="noopener">Obre l'estudi <span class="arrow" aria-hidden="true">↗</span></a>
           <a href="https://github.com/truitaderiu/GoTelem" target="_blank" rel="noopener">GitHub</a>
+        </div>
+      </article>
+
+      <article class="col">
+        <div class="col-head">
+          <h2>Karaoke Studio</h2>
+          <span class="platform">macOS · Local</span>
+        </div>
+        <p class="desc">
+          Estudi natiu de karaoke amb separació de veus local per IA (Apple Silicon). Cerca qualsevol cançó o enllaç d'Spotify, importa lletres sincronitzades amb el color de l'àlbum, canvia el to i inclou un descarregador yt-dlp independent.
+        </p>
+        <p class="stack">Python · FastAPI · pywebview · audio-separator · Web Audio · LRCLIB</p>
+        <div class="links">
+          <a class="primary" href="https://github.com/truitaderiu/Karaoke-Studio#instal·lació-ràpida" target="_blank" rel="noopener">Instal·la'l al Mac <span class="arrow" aria-hidden="true">↗</span></a>
+          <a href="https://github.com/truitaderiu/Karaoke-Studio" target="_blank" rel="noopener">GitHub</a>
         </div>
       </article>
     </main>

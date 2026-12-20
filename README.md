@@ -5,3 +5,4 @@ Pàgina principal dels projectes vibecodejats de [@truitaderiu](https://github.c
 - **Temps** — Aplicació meteorològica en català per a Android i web ([App](https://truitaderiu.github.io/Temps/) · [GitHub](https://github.com/truitaderiu/Temps)).
 - **Aritmètic** — Pissarra matemàtica interactiva amb càlculs automàtics ([App](https://truitaderiu.github.io/Aritmetic/) · [GitHub](https://github.com/truitaderiu/Aritmetic)).
 - **GoTelem** — Extractor de telemetria GoPro, reframe 8:7 i overlays HUD ([App](https://truitaderiu.github.io/GoTelem/) · [GitHub](https://github.com/truitaderiu/GoTelem)).
+- **Karaoke Studio** — Estudi natiu de karaoke per a macOS amb separació de veus local per IA i lletres amb el color de l'àlbum ([Instal·lació](https://github.com/truitaderiu/Karaoke-Studio#instal·lació-ràpida) · [GitHub](https://github.com/truitaderiu/Karaoke-Studio)).
