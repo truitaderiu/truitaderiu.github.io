@@ -4,9 +4,9 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>truitaderiu — Projectes vibecodejats</title>
-  <meta name="description" content="Projectes vibecodejats i de codi obert de truitaderiu: Temps, Aritmètic, GoTelem i Karaoke Studio.">
+  <meta name="description" content="Projectes vibecodejats i de codi obert de truitaderiu: Temps, Aritmètic, GoTelem, Karaoke Studio i TBTools.">
   <meta property="og:title" content="truitaderiu — Projectes vibecodejats">
-  <meta property="og:description" content="Projectes vibecodejats i de codi obert: Temps, Aritmètic, GoTelem i Karaoke Studio.">
+  <meta property="og:description" content="Projectes vibecodejats i de codi obert: Temps, Aritmètic, GoTelem, Karaoke Studio i TBTools.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://truitaderiu.github.io/">
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230f1720'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='Georgia,serif' font-size='18' fill='%23f7f9fa'%3Et%3C/text%3E%3C/svg%3E">
@@ -144,6 +144,15 @@
 
     .col:nth-child(n + 3) {
       border-top: 1px solid var(--rule);
+    }
+
+    .col:last-child:nth-child(odd) {
+      grid-column: 1 / -1;
+      padding-right: 0;
+    }
+
+    .col:last-child:nth-child(odd) .desc {
+      max-width: 72ch;
     }
 
     .col-head {
@@ -363,6 +372,21 @@
         <div class="links">
           <a class="primary" href="https://github.com/truitaderiu/Karaoke-Studio#instal·lació-ràpida" target="_blank" rel="noopener">Instal·la'l al Mac <span class="arrow" aria-hidden="true">↗</span></a>
           <a href="https://github.com/truitaderiu/Karaoke-Studio" target="_blank" rel="noopener">GitHub</a>
+        </div>
+      </article>
+
+      <article class="col">
+        <div class="col-head">
+          <h2>TBTools</h2>
+          <span class="platform">macOS · Touch Bar</span>
+        </div>
+        <p class="desc">
+          Alternativa nativa, lleugera i modular a Pock per a la Touch Bar del Mac. Conserva els 4 controls natius de la dreta i inclou apps obertes, rellotge amb segons i DST, watts reals via AppleSMC, calendari desplaçable, Wi-Fi i clima amb el motor multimodel de Temps + XEMA.
+        </p>
+        <p class="stack">Swift · AppKit · SwiftUI · AppleSMC · Open-Meteo · Meteocat XEMA</p>
+        <div class="links">
+          <a class="primary" href="https://github.com/truitaderiu/TBTools#instal·lació-ràpida" target="_blank" rel="noopener">Instal·la'l al Mac <span class="arrow" aria-hidden="true">↗</span></a>
+          <a href="https://github.com/truitaderiu/TBTools" target="_blank" rel="noopener">GitHub</a>
         </div>
       </article>
     </main>
