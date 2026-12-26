@@ -1,0 +1,3502 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Arbre de Nadal ASCII ✦ Un detallet per a tu</title>
+  <script src="./crypto.js"></script>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg-deep: #130b09;
+      --bg-glow: #291812;
+      --ink: #fbf1e4;
+      --ink-soft: #d6c0ab;
+      --ink-muted: #9e8570;
+      --panel-bg: rgba(25, 15, 12, 0.94);
+      --panel-border: rgba(242, 198, 134, 0.34);
+      --gold: #ffe08a;
+      --amber: #ffae52;
+      --pine: #76c886;
+      --crimson: #ff3b50;
+      --rose: #ff9ec4;
+      --ice: #f2dcc2;
+      --mono: ui-monospace, "SF Mono", "Cascadia Mono", "Menlo", "Consolas", "Liberation Mono", monospace;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background:
+        radial-gradient(ellipse 85% 65% at 50% 56%, #2c1a13 0%, #170e0b 58%, #0d0806 100%);
+      color: var(--ink);
+      font-family: var(--mono);
+      -webkit-font-smoothing: antialiased;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    #scene {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      touch-action: none;
+      cursor: default;
+    }
+
+    #scene.is-snowball {
+      cursor: grab;
+    }
+
+    #scene.is-snowball.is-dragging {
+      cursor: grabbing;
+    }
+
+    #scene.is-hovering {
+      cursor: pointer;
+    }
+
+    .demo-badge {
+      position: fixed;
+      top: max(10px, env(safe-area-inset-top));
+      right: max(12px, env(safe-area-inset-right));
+      z-index: 20;
+      font-size: 11px;
+      letter-spacing: 0.03em;
+      color: var(--gold);
+      background: rgba(26, 16, 12, 0.84);
+      border: 1px dashed rgba(242, 198, 134, 0.45);
+      border-radius: 6px;
+      padding: 4px 8px;
+      text-decoration: none;
+      backdrop-filter: blur(6px);
+      transition: background-color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .demo-badge:hover {
+      background: rgba(46, 28, 20, 0.95);
+      border-color: var(--gold);
+    }
+
+    .demo-badge[hidden] {
+      display: none;
+    }
+
+    /* Top dedication bar */
+    .title-banner {
+      position: fixed;
+      top: max(10px, env(safe-area-inset-top));
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 15;
+      text-align: center;
+      pointer-events: none;
+      width: min(92vw, 680px);
+      transition: opacity 0.45s ease;
+    }
+
+    .title-banner[hidden] {
+      display: none;
+    }
+
+    .title-banner .ascii-sub {
+      font-size: 11px;
+      color: var(--ink-muted);
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      margin-bottom: 1px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .title-banner h1 {
+      margin: 0;
+      font-size: clamp(14px, 2.5vw, 19px);
+      font-weight: 600;
+      color: var(--ink);
+      text-shadow: 0 0 18px rgba(255, 224, 138, 0.28);
+      letter-spacing: 0.04em;
+    }
+
+    /* Snowball bottom prompt & ASCII progress */
+    .snow-hud {
+      position: fixed;
+      left: 50%;
+      bottom: max(22px, env(safe-area-inset-bottom));
+      transform: translateX(-50%);
+      z-index: 16;
+      width: min(92vw, 480px);
+      text-align: center;
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .snow-hud[hidden] {
+      display: none;
+    }
+
+    .snow-prompt {
+      font-size: clamp(12px, 2.8vw, 14px);
+      color: var(--ink);
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.85);
+      line-height: 1.4;
+      padding: 0 10px;
+    }
+
+    .snow-bar-wrap {
+      font-size: clamp(12px, 3vw, 15px);
+      color: #fff6ea;
+      letter-spacing: 0.04em;
+      background: rgba(26, 16, 12, 0.84);
+      border: 1px solid rgba(242, 198, 134, 0.38);
+      border-radius: 999px;
+      padding: 6px 16px;
+      backdrop-filter: blur(5px);
+      white-space: nowrap;
+    }
+
+    .snow-bar-wrap.is-hot {
+      color: var(--gold);
+      border-color: rgba(255, 228, 132, 0.62);
+    }
+
+    .snow-hint {
+      font-size: 11px;
+      color: var(--ink-muted);
+      letter-spacing: 0.02em;
+    }
+
+    .snow-tap-btn {
+      pointer-events: auto;
+      margin-top: 2px;
+      font: inherit;
+      font-size: 12px;
+      color: var(--ink);
+      background: rgba(34, 21, 16, 0.88);
+      border: 1px solid rgba(242, 198, 134, 0.42);
+      border-radius: 8px;
+      padding: 7px 14px;
+      cursor: pointer;
+      transition: border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .snow-tap-btn:hover,
+    .snow-tap-btn:focus-visible {
+      border-color: var(--gold);
+      color: var(--gold);
+      background: rgba(54, 34, 24, 0.95);
+      outline: none;
+    }
+
+    /* Tree HUD */
+    .tree-hud {
+      position: fixed;
+      left: 50%;
+      bottom: max(12px, env(safe-area-inset-bottom));
+      transform: translateX(-50%);
+      z-index: 16;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: center;
+      gap: 6px;
+      width: min(96vw, 720px);
+    }
+
+    .tree-hud[hidden] {
+      display: none;
+    }
+
+    .tree-hint-line {
+      width: 100%;
+      text-align: center;
+      font-size: 11.5px;
+      color: var(--ink-soft);
+      margin-bottom: 2px;
+      text-shadow: 0 1px 6px rgba(0, 0, 0, 0.92);
+      pointer-events: none;
+    }
+
+    .tree-hint-line.is-complete {
+      color: var(--gold);
+    }
+
+    .hud-pill {
+      font: inherit;
+      font-size: 12px;
+      color: var(--gold);
+      background: rgba(26, 16, 12, 0.86);
+      border: 1px dashed rgba(242, 198, 134, 0.42);
+      border-radius: 7px;
+      padding: 6px 11px;
+      backdrop-filter: blur(6px);
+      white-space: nowrap;
+      pointer-events: none;
+    }
+
+    .hud-btn {
+      font: inherit;
+      font-size: 12px;
+      color: var(--ink);
+      background: rgba(26, 16, 12, 0.86);
+      border: 1px solid rgba(242, 198, 134, 0.34);
+      border-radius: 7px;
+      padding: 6px 10px;
+      cursor: pointer;
+      backdrop-filter: blur(6px);
+      white-space: nowrap;
+      transition: border-color 0.2s ease, color 0.2s ease, background-color 0.2s ease;
+    }
+
+    .hud-btn:hover,
+    .hud-btn:focus-visible {
+      border-color: var(--gold);
+      color: var(--gold);
+      background: rgba(48, 30, 21, 0.95);
+      outline: none;
+    }
+
+    /* Desktop hover tooltip */
+    .ornament-tooltip {
+      position: fixed;
+      z-index: 18;
+      pointer-events: none;
+      font-size: 12px;
+      color: var(--gold);
+      background: rgba(24, 14, 11, 0.95);
+      border: 1px solid rgba(242, 198, 134, 0.48);
+      border-radius: 6px;
+      padding: 4px 9px;
+      white-space: nowrap;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
+      transform: translate(-50%, -140%);
+    }
+
+    .ornament-tooltip[hidden] {
+      display: none;
+    }
+
+    /* Lock overlay (Act 0) */
+    .lock-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 30;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: rgba(18, 10, 8, 0.52);
+      backdrop-filter: blur(2px);
+    }
+
+    .lock-overlay[hidden] {
+      display: none;
+    }
+
+    .ascii-box {
+      width: min(94vw, 440px);
+      background: var(--panel-bg);
+      border: 1px solid var(--panel-border);
+      border-radius: 10px;
+      padding: 22px 22px 20px;
+      box-shadow:
+        0 0 0 1px rgba(255, 255, 255, 0.04) inset,
+        0 24px 70px rgba(0, 0, 0, 0.65);
+    }
+
+    .ascii-box-header {
+      text-align: center;
+      color: var(--gold);
+      font-size: 13px;
+      letter-spacing: 0.06em;
+      margin-bottom: 10px;
+      white-space: pre;
+      line-height: 1.3;
+    }
+
+    .ascii-box h2 {
+      margin: 0 0 8px;
+      font-size: 17px;
+      text-align: center;
+      color: var(--ink);
+    }
+
+    .ascii-box p {
+      margin: 0 0 14px;
+      font-size: 12.5px;
+      line-height: 1.55;
+      color: var(--ink-soft);
+      text-align: center;
+    }
+
+    .lock-hint-box {
+      margin: 0 0 14px;
+      padding: 8px 12px;
+      font-size: 12px;
+      color: var(--gold);
+      background: rgba(255, 224, 138, 0.08);
+      border: 1px dashed rgba(255, 224, 138, 0.35);
+      border-radius: 6px;
+      text-align: center;
+    }
+
+    .lock-field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .lock-field label {
+      font-size: 11.5px;
+      color: var(--ink-soft);
+    }
+
+    .lock-field input {
+      width: 100%;
+      font: inherit;
+      font-size: 13.5px;
+      color: var(--ink);
+      background: rgba(16, 10, 8, 0.88);
+      border: 1px solid rgba(242, 198, 134, 0.36);
+      border-radius: 6px;
+      padding: 9px 11px;
+      user-select: text;
+      -webkit-user-select: text;
+    }
+
+    .lock-field input:focus {
+      outline: none;
+      border-color: var(--gold);
+    }
+
+    .lock-error {
+      margin: 8px 0 0;
+      font-size: 12px;
+      color: var(--crimson);
+      text-align: center;
+      min-height: 1.2em;
+    }
+
+    .lock-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .primary-btn {
+      font: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      color: #160d08;
+      background: var(--gold);
+      border: 1px solid var(--gold);
+      border-radius: 7px;
+      padding: 9px 14px;
+      cursor: pointer;
+      transition: background-color 0.2s ease, transform 0.15s ease;
+    }
+
+    .primary-btn:hover,
+    .primary-btn:focus-visible {
+      background: #ffefad;
+      outline: none;
+    }
+
+    .primary-btn:disabled {
+      opacity: 0.6;
+      cursor: wait;
+    }
+
+    /* Native dialogs with modern top-layer transitions & fallbacks */
+    dialog {
+      margin: auto;
+      padding: 0;
+      border: 1px solid var(--panel-border);
+      border-radius: 12px;
+      background: var(--panel-bg);
+      color: var(--ink);
+      font-family: var(--mono);
+      width: min(94vw, 560px);
+      max-height: min(90dvh, 760px);
+      box-shadow: 0 28px 90px rgba(0, 0, 0, 0.78);
+      overflow: hidden;
+      opacity: 0;
+      transition-property: opacity, transform, display, overlay;
+      transition-duration: 0.28s;
+      transition-timing-function: ease-out;
+      transition-behavior: allow-discrete;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      dialog {
+        transform: scale(0.94) translateY(8px);
+      }
+    }
+
+    :is(dialog[open]):where(:not([data-closing])) {
+      opacity: 1;
+    }
+
+    :is(dialog[open]):where(:not([data-closing])) {
+      @starting-style {
+        opacity: 0;
+      }
+
+      @media (prefers-reduced-motion: no-preference) {
+        transform: scale(1) translateY(0);
+
+        @starting-style {
+          transform: scale(0.94) translateY(8px);
+        }
+      }
+
+      &::backdrop {
+        background-color: rgba(12, 7, 5, 0.72);
+        backdrop-filter: blur(4px);
+
+        @starting-style {
+          background-color: rgba(12, 7, 5, 0);
+        }
+      }
+    }
+
+    dialog::backdrop {
+      background-color: rgba(12, 7, 5, 0);
+      transition-property: background-color, display, overlay;
+      transition-duration: 0.28s;
+      transition-timing-function: ease-out;
+      transition-behavior: allow-discrete;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      dialog,
+      dialog::backdrop {
+        transition-duration: 0.1s;
+      }
+    }
+
+    .dialog-shell {
+      display: flex;
+      flex-direction: column;
+      max-height: min(90dvh, 760px);
+    }
+
+    .dialog-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 16px;
+      border-bottom: 1px dashed rgba(242, 198, 134, 0.28);
+      background: rgba(34, 21, 16, 0.82);
+    }
+
+    .dialog-badge {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .dialog-symbol {
+      font-size: 20px;
+      line-height: 1;
+      flex-shrink: 0;
+    }
+
+    .dialog-title {
+      margin: 0;
+      font-size: clamp(14px, 3vw, 16px);
+      font-weight: 600;
+      color: var(--ink);
+      overflow-wrap: anywhere;
+    }
+
+    .dialog-close {
+      font: inherit;
+      font-size: 12px;
+      color: var(--ink-soft);
+      background: transparent;
+      border: 1px solid rgba(242, 198, 134, 0.3);
+      border-radius: 6px;
+      padding: 4px 9px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .dialog-close:hover,
+    .dialog-close:focus-visible {
+      color: var(--gold);
+      border-color: var(--gold);
+      outline: none;
+    }
+
+    .dialog-body {
+      padding: 16px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      user-select: text;
+      -webkit-user-select: text;
+    }
+
+    /* Polaroid ASCII frame for photo */
+    .photo-frame {
+      background: #1b110d;
+      border: 1px solid rgba(242, 198, 134, 0.28);
+      border-radius: 8px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .photo-frame[hidden] {
+      display: none;
+    }
+
+    .photo-stage {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #110a08;
+      border-radius: 4px;
+      overflow: hidden;
+      min-height: 160px;
+      max-height: 360px;
+    }
+
+    .photo-stage img {
+      display: block;
+      max-width: 100%;
+      max-height: 340px;
+      width: auto;
+      height: auto;
+      object-fit: contain;
+    }
+
+    .photo-stage img[hidden],
+    .photo-stage canvas[hidden] {
+      display: none;
+    }
+
+    .photo-stage canvas {
+      display: block;
+      max-width: 100%;
+      height: auto;
+      background: #0d0806;
+    }
+
+    .photo-controls {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 11px;
+      color: var(--ink-muted);
+    }
+
+    .memory-text {
+      margin: 0;
+      font-size: clamp(13px, 2.8vw, 14.5px);
+      line-height: 1.7;
+      color: var(--ink);
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      padding: 4px 2px;
+    }
+
+    .memory-ascii-rule {
+      text-align: center;
+      color: var(--ink-muted);
+      font-size: 11px;
+      letter-spacing: 0.1em;
+      overflow: hidden;
+      white-space: nowrap;
+    }
+
+    .dialog-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 16px;
+      border-top: 1px dashed rgba(242, 198, 134, 0.25);
+      background: rgba(32, 20, 15, 0.8);
+    }
+
+    .memory-counter {
+      font-size: 12px;
+      color: var(--gold);
+    }
+  </style>
+</head>
+<body>
+  <canvas id="scene" aria-label="Escena interactiva de Nadal en art ASCII"></canvas>
+
+  <a id="demoBadge" class="demo-badge" href="./editor.html" hidden>
+    [ MODE DEMO · personalitza a editor.html ]
+  </a>
+
+  <header id="titleBanner" class="title-banner" hidden>
+    <div class="ascii-sub">· · ✦ · ·</div>
+    <h1 id="dedicationTitle">Bon Nadal</h1>
+  </header>
+
+  <div id="ornamentTooltip" class="ornament-tooltip" hidden></div>
+
+  <!-- Act 1 HUD: Snowball rolling toward cabin -->
+  <div id="snowHud" class="snow-hud" hidden>
+    <div id="snowPrompt" class="snow-prompt"></div>
+    <div id="snowBar" class="snow-bar-wrap">[░░░░░░░░░░░░░░] 0%</div>
+    <div class="snow-hint">Arrossega, mantén premut o prem Espai / →</div>
+    <button id="snowPushBtn" class="snow-tap-btn" type="button">[ ● Empeny la bola ]</button>
+  </div>
+
+  <!-- Act 3 HUD: Cozy Cabin & Branching Tree -->
+  <nav id="treeHud" class="tree-hud" aria-label="Controls de l'arbre" hidden>
+    <div id="treeHintLine" class="tree-hint-line">Toca cada bola vermella i l'estrella per obrir els teus records ✦</div>
+    <span id="progressPill" class="hud-pill">✦ 0 / 0 descoberts</span>
+    <button id="pauseBtn" class="hud-btn" type="button">[ ⏸ Pausa ]</button>
+    <button id="soundBtn" class="hud-btn" type="button">[ ♫ So: OFF ]</button>
+    <button id="replayBtn" class="hud-btn" type="button">[ ↺ Bola de neu ]</button>
+  </nav>
+
+  <!-- Act 0: ASCII Lock screen -->
+  <section id="lockOverlay" class="lock-overlay" aria-label="Desbloqueig del regal" hidden>
+    <div class="ascii-box">
+      <div class="ascii-box-header">╭──── [ ❄ ] ────╮
+│  regal privat │
+╰───────────────╯</div>
+      <h2 id="lockHeading">Aquest arbre té pany</h2>
+      <p id="lockDesc">El contingut està xifrat amb AES-256-GCM perquè només el pugueu veure vosaltres dos.</p>
+      <div id="lockHintBox" class="lock-hint-box" hidden></div>
+      <form id="lockForm">
+        <div id="lockKeyGroup" class="lock-field" hidden>
+          <label for="lockKeyInput">Clau secreta de l'enllaç (#k=...)</label>
+          <input id="lockKeyInput" type="password" autocomplete="off" placeholder="Enganxa la clau secreta">
+        </div>
+        <div id="lockPassGroup" class="lock-field" hidden>
+          <label for="lockPassInput">Frase secreta</label>
+          <input id="lockPassInput" type="password" autocomplete="off" placeholder="Escriu la frase secreta">
+        </div>
+        <div class="lock-actions">
+          <button id="lockSubmitBtn" class="primary-btn" type="submit">[ ✦ Obrir el regal ]</button>
+        </div>
+        <div id="lockError" class="lock-error" role="alert"></div>
+      </form>
+    </div>
+  </section>
+
+  <!-- Memory modal dialog (no prev/next: every bauble must be clicked on the tree) -->
+  <dialog id="memoryDialog" closedby="any" aria-labelledby="memoryTitle">
+    <div class="dialog-shell">
+      <div class="dialog-top">
+        <div class="dialog-badge">
+          <span id="memorySymbol" class="dialog-symbol" aria-hidden="true">●</span>
+          <h2 id="memoryTitle" class="dialog-title">Record</h2>
+        </div>
+        <button id="memoryCloseBtn" class="dialog-close" type="button">[ ✕ Tancar ]</button>
+      </div>
+      <div class="dialog-body">
+        <div id="memoryPhotoFrame" class="photo-frame" hidden>
+          <div class="photo-stage">
+            <img id="memoryPhotoImg" alt="Foto del record">
+            <canvas id="memoryPhotoAscii" aria-label="Foto renderitzada en art ASCII a color" hidden></canvas>
+          </div>
+          <div class="photo-controls">
+            <span id="memoryPhotoLabel">· · ▣ Polaroid · ·</span>
+            <button id="toggleAsciiBtn" class="hud-btn" type="button">[ ▓ Veure en ASCII ]</button>
+          </div>
+        </div>
+        <div class="memory-ascii-rule">· ─ · ─ · ✦ · ─ · ─ ·</div>
+        <p id="memoryText" class="memory-text"></p>
+      </div>
+      <div class="dialog-footer">
+        <span id="memoryCounter" class="memory-counter">✦ 0 / 0 descoberts</span>
+        <button id="memoryBackBtn" class="hud-btn" type="button">[ ✕ Tornar a l'arbre ]</button>
+      </div>
+    </div>
+  </dialog>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const BAUBLE_RED = '#ff334b';
+      const BAUBLE_RED_OPENED = '#d9344a';
+      const BAUBLE_RED_GLOW = 'rgba(255, 55, 80, 0.62)';
+      const STAR_GOLD = '#ffe98a';
+
+      const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+      let prefersReducedMotion = reducedMotionQuery.matches;
+      if (typeof reducedMotionQuery.addEventListener === 'function') {
+        reducedMotionQuery.addEventListener('change', (e) => {
+          prefersReducedMotion = e.matches;
+        });
+      }
+
+      // ============================================================
+      // Modern Web Guidance dialog light-dismiss & top-layer exit
+      // ============================================================
+      let supportsDisplayTransition;
+      function canTransitionDisplay() {
+        if (supportsDisplayTransition !== undefined) return supportsDisplayTransition;
+        if (!window.CSS?.supports?.('transition-behavior', 'allow-discrete') || !document.body) {
+          return false;
+        }
+        const probe = document.createElement('div');
+        probe.style.cssText = 'transition: display 1s allow-discrete !important; display: block;';
+        document.body.appendChild(probe);
+        getComputedStyle(probe).display;
+        probe.style.display = 'none';
+        supportsDisplayTransition = getComputedStyle(probe).display === 'block';
+        probe.remove();
+        return supportsDisplayTransition;
+      }
+
+      function supportsTopLayerExit() {
+        return window.CSS?.supports?.('overlay', 'auto') && canTransitionDisplay();
+      }
+
+      async function closeTopLayer(dialog) {
+        if (!dialog.open) return;
+        if (!supportsTopLayerExit()) {
+          dialog.setAttribute('data-closing', '');
+          const animations = dialog.getAnimations({ subtree: true });
+          if (animations.length > 0) {
+            await Promise.race([
+              Promise.allSettled(animations.map((a) => a.finished)),
+              new Promise((r) => setTimeout(r, 1200)),
+            ]);
+          }
+          if (!dialog.hasAttribute('data-closing')) return;
+          dialog.removeAttribute('data-closing');
+        }
+        dialog.close();
+      }
+
+      function wireDialogBehaviors(dialog) {
+        if (!('closedBy' in HTMLDialogElement.prototype)) {
+          dialog.addEventListener('click', (event) => {
+            if (event.target !== dialog) return;
+            const rect = dialog.getBoundingClientRect();
+            const isDialogContent = (
+              rect.top <= event.clientY &&
+              event.clientY <= rect.top + rect.height &&
+              rect.left <= event.clientX &&
+              event.clientX <= rect.left + rect.width
+            );
+            if (isDialogContent) return;
+            closeTopLayer(dialog);
+          });
+        }
+        dialog.addEventListener('cancel', (event) => {
+          event.preventDefault();
+          closeTopLayer(dialog);
+        });
+      }
+
+      // ============================================================
+      // Procedural cozy winter cabin image for Demo Mode
+      // ============================================================
+      function createDemoCabinPhoto() {
+        const c = document.createElement('canvas');
+        c.width = 480;
+        c.height = 320;
+        const g = c.getContext('2d');
+
+        const sky = g.createLinearGradient(0, 0, 0, 220);
+        sky.addColorStop(0, '#18100d');
+        sky.addColorStop(0.6, '#2b1b15');
+        sky.addColorStop(1, '#472d20');
+        g.fillStyle = sky;
+        g.fillRect(0, 0, 480, 320);
+
+        g.fillStyle = '#fff0bf';
+        g.beginPath(); g.arc(375, 72, 28, 0, Math.PI * 2); g.fill();
+        g.fillStyle = 'rgba(255, 240, 191, 0.16)';
+        g.beginPath(); g.arc(375, 72, 52, 0, Math.PI * 2); g.fill();
+
+        g.fillStyle = '#fff3e0';
+        const pts = [
+          [42, 34, 2], [95, 62, 1.5], [148, 28, 2], [202, 54, 1.5],
+          [260, 32, 2.2], [308, 70, 1.5], [430, 44, 1.8], [62, 112, 1.4],
+          [178, 92, 1.8], [285, 110, 1.4], [418, 128, 1.6], [125, 145, 1.2],
+        ];
+        for (const [x, y, r] of pts) {
+          g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill();
+        }
+
+        g.fillStyle = '#31201a';
+        g.beginPath();
+        g.moveTo(0, 210); g.lineTo(100, 130); g.lineTo(190, 195);
+        g.lineTo(310, 118); g.lineTo(430, 190); g.lineTo(480, 165);
+        g.lineTo(480, 240); g.lineTo(0, 240);
+        g.closePath(); g.fill();
+
+        g.fillStyle = '#e4d3c1';
+        g.beginPath(); g.ellipse(130, 285, 220, 82, 0, 0, Math.PI * 2); g.fill();
+        g.fillStyle = '#f5e9db';
+        g.beginPath(); g.ellipse(340, 298, 250, 88, 0, 0, Math.PI * 2); g.fill();
+
+        function drawPine(px, py, s) {
+          g.fillStyle = '#1f422b';
+          for (let i = 0; i < 3; i++) {
+            g.beginPath();
+            g.moveTo(px, py - s * (2.6 - i * 0.55));
+            g.lineTo(px - s * (0.9 + i * 0.25), py - s * (1.2 - i * 0.55));
+            g.lineTo(px + s * (0.9 + i * 0.25), py - s * (1.2 - i * 0.55));
+            g.closePath(); g.fill();
+          }
+          g.fillStyle = '#f4e8da';
+          g.beginPath();
+          g.moveTo(px, py - s * 2.6);
+          g.lineTo(px - s * 0.35, py - s * 2.05);
+          g.lineTo(px + s * 0.35, py - s * 2.05);
+          g.closePath(); g.fill();
+        }
+        drawPine(72, 238, 28);
+        drawPine(112, 244, 22);
+        drawPine(398, 242, 32);
+        drawPine(438, 250, 24);
+
+        g.fillStyle = '#5c3c28';
+        g.fillRect(184, 178, 112, 68);
+        g.fillStyle = '#482d1d';
+        for (let y = 188; y < 246; y += 10) g.fillRect(184, y, 112, 2);
+        g.fillStyle = '#4d413b';
+        g.fillRect(262, 134, 18, 36);
+        g.fillStyle = 'rgba(245, 232, 218, 0.36)';
+        g.beginPath(); g.arc(274, 120, 9, 0, Math.PI * 2); g.fill();
+        g.beginPath(); g.arc(286, 102, 12, 0, Math.PI * 2); g.fill();
+        g.beginPath(); g.arc(302, 86, 10, 0, Math.PI * 2); g.fill();
+
+        g.fillStyle = '#f7ede1';
+        g.beginPath();
+        g.moveTo(166, 184); g.lineTo(240, 134); g.lineTo(314, 184);
+        g.closePath(); g.fill();
+        g.strokeStyle = '#8b735c'; g.lineWidth = 3; g.stroke();
+
+        const winGlow = g.createRadialGradient(212, 206, 2, 212, 206, 38);
+        winGlow.addColorStop(0, 'rgba(255, 204, 105, 0.8)');
+        winGlow.addColorStop(1, 'rgba(255, 204, 105, 0)');
+        g.fillStyle = winGlow;
+        g.beginPath(); g.arc(212, 206, 38, 0, Math.PI * 2); g.fill();
+
+        g.fillStyle = '#ffcf70';
+        g.fillRect(198, 194, 24, 22);
+        g.fillRect(258, 194, 24, 22);
+        g.fillStyle = '#5c3c28';
+        g.fillRect(209, 194, 2, 22); g.fillRect(198, 204, 24, 2);
+        g.fillRect(269, 194, 2, 22); g.fillRect(258, 204, 24, 2);
+
+        g.fillStyle = '#3b2416';
+        g.fillRect(231, 210, 18, 36);
+        g.fillStyle = '#ffe484';
+        g.beginPath(); g.arc(245, 229, 2, 0, Math.PI * 2); g.fill();
+
+        g.fillStyle = 'rgba(255,246,232,0.75)';
+        for (let i = 0; i < 42; i++) {
+          const sx = (i * 97 + 19) % 480;
+          const sy = (i * 67 + 13) % 300;
+          g.beginPath(); g.arc(sx, sy, (i % 3 === 0 ? 1.8 : 1.1), 0, Math.PI * 2); g.fill();
+        }
+        return c.toDataURL('image/png');
+      }
+
+      function createDemoPayload() {
+        return {
+          title: 'Bon Nadal, amor ✦',
+          snowPrompt: 'Empeny la bola de neu cap a la caseta...',
+          star: {
+            title: 'L\'estrella del nostre arbre',
+            text:
+              'Això és només un exemple perquè vegis com queda!\n\n' +
+              'A l\'estrella hi pots posar la dedicatòria final, un desig per l\'any nou o un "val" especial fet a mà (un massatge, un sopar casolà, una escapada...).\n\n' +
+              'Quan vulguis, obre editor.html per canviar tots els textos, posar fotos vostres i xifrar-ho tot abans de pujar-ho.',
+            photo: '',
+            displayMode: 'photo',
+          },
+          ornaments: [
+            {
+              id: 'demo-1',
+              title: 'El primer cafè',
+              symbol: '♥',
+              color: 'crimson',
+              text: 'Aquella tarda que vam dir "només fem un cafè ràpid" i van acabar passant tres hores volant.',
+              photo: '',
+              displayMode: 'photo',
+            },
+            {
+              id: 'demo-2',
+              title: 'Refugi d\'hivern',
+              symbol: '●',
+              color: 'crimson',
+              text: 'Aquesta bola porta una foto d\'exemple!\n\nProva el botó "Veure en ASCII" de dalt per transformar qualsevol foto vostra en art ASCII a color.',
+              photo: createDemoCabinPhoto(),
+              displayMode: 'photo',
+            },
+            {
+              id: 'demo-3',
+              title: 'Les nostres bromes',
+              symbol: '●',
+              color: 'crimson',
+              text: 'Ets l\'única persona que entén una frase de dues paraules i ja es posa a riure.',
+              photo: '',
+              displayMode: 'photo',
+            },
+            {
+              id: 'demo-4',
+              title: 'Passeig de tardor',
+              symbol: '●',
+              color: 'crimson',
+              text: 'Les tardes caminant sense pressa, parlant de qualsevol cosa i fent plans improbables.',
+              photo: '',
+              displayMode: 'photo',
+            },
+            {
+              id: 'demo-5',
+              title: 'Manta i pel·li',
+              symbol: '●',
+              color: 'crimson',
+              text: 'Val oficial per una nit de sofà, crispetes casolanes i triar tu la pel·lícula (sense queixes!).',
+              photo: '',
+              displayMode: 'photo',
+            },
+            {
+              id: 'demo-6',
+              title: 'La teva llum',
+              symbol: '●',
+              color: 'crimson',
+              text: 'Gràcies per fer que fins i tot els dies grisos acabin tenint un racó càlid.',
+              photo: '',
+              displayMode: 'photo',
+            },
+            {
+              id: 'demo-7',
+              title: 'Un any més',
+              symbol: '●',
+              color: 'crimson',
+              text: 'Per totes les aventures que encara no sabem que viurem junts.',
+              photo: '',
+              displayMode: 'photo',
+            },
+            {
+              id: 'demo-8',
+              title: 'El meu racó preferit',
+              symbol: '♥',
+              color: 'crimson',
+              text: 'On siguis tu, allà és casa.',
+              photo: '',
+              displayMode: 'photo',
+            },
+          ],
+        };
+      }
+
+      // ============================================================
+      // Web Audio cozy music-box synth (off by default)
+      // ============================================================
+      const MusicBox = {
+        ctx: null,
+        timer: null,
+        playing: false,
+        step: 0,
+        melody: [
+          523.25, 0, 659.25, 587.33, 523.25, 0, 392.00, 0,
+          440.00, 0, 523.25, 440.00, 392.00, 0, 329.63, 0,
+          349.23, 440.00, 523.25, 0, 587.33, 523.25, 440.00, 0,
+          392.00, 0, 440.00, 392.00, 329.63, 0, 261.63, 0,
+        ],
+        toggle() {
+          if (this.playing) this.stop();
+          else this.start();
+          return this.playing;
+        },
+        start() {
+          if (this.playing) return;
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) return;
+          if (!this.ctx) this.ctx = new AudioCtx();
+          if (this.ctx.state === 'suspended') this.ctx.resume().catch(() => {});
+          this.playing = true;
+          this.step = 0;
+          const playNext = () => {
+            if (!this.playing || !this.ctx) return;
+            const freq = this.melody[this.step % this.melody.length];
+            this.step++;
+            if (freq > 0) {
+              const now = this.ctx.currentTime;
+              const osc = this.ctx.createOscillator();
+              const over = this.ctx.createOscillator();
+              const gain = this.ctx.createGain();
+              osc.type = 'sine';
+              over.type = 'triangle';
+              osc.frequency.setValueAtTime(freq, now);
+              over.frequency.setValueAtTime(freq * 2, now);
+              const overGain = this.ctx.createGain();
+              overGain.gain.setValueAtTime(0.08, now);
+              gain.gain.setValueAtTime(0.0001, now);
+              gain.gain.exponentialRampToValueAtTime(0.06, now + 0.02);
+              gain.gain.exponentialRampToValueAtTime(0.0001, now + 1.15);
+              osc.connect(gain);
+              over.connect(overGain);
+              overGain.connect(gain);
+              gain.connect(this.ctx.destination);
+              osc.start(now);
+              over.start(now);
+              osc.stop(now + 1.2);
+              over.stop(now + 1.2);
+            }
+          };
+          playNext();
+          this.timer = setInterval(playNext, 540);
+        },
+        stop() {
+          this.playing = false;
+          if (this.timer) {
+            clearInterval(this.timer);
+            this.timer = null;
+          }
+        },
+      };
+
+      // ============================================================
+      // DOM refs
+      // ============================================================
+      const canvas = document.getElementById('scene');
+      const ctx = canvas.getContext('2d');
+      const demoBadge = document.getElementById('demoBadge');
+      const titleBanner = document.getElementById('titleBanner');
+      const dedicationTitle = document.getElementById('dedicationTitle');
+      const ornamentTooltip = document.getElementById('ornamentTooltip');
+
+      const snowHud = document.getElementById('snowHud');
+      const snowPrompt = document.getElementById('snowPrompt');
+      const snowBar = document.getElementById('snowBar');
+      const snowPushBtn = document.getElementById('snowPushBtn');
+
+      const treeHud = document.getElementById('treeHud');
+      const treeHintLine = document.getElementById('treeHintLine');
+      const progressPill = document.getElementById('progressPill');
+      const pauseBtn = document.getElementById('pauseBtn');
+      const soundBtn = document.getElementById('soundBtn');
+      const replayBtn = document.getElementById('replayBtn');
+
+      const lockOverlay = document.getElementById('lockOverlay');
+      const lockForm = document.getElementById('lockForm');
+      const lockHeading = document.getElementById('lockHeading');
+      const lockDesc = document.getElementById('lockDesc');
+      const lockHintBox = document.getElementById('lockHintBox');
+      const lockKeyGroup = document.getElementById('lockKeyGroup');
+      const lockKeyInput = document.getElementById('lockKeyInput');
+      const lockPassGroup = document.getElementById('lockPassGroup');
+      const lockPassInput = document.getElementById('lockPassInput');
+      const lockSubmitBtn = document.getElementById('lockSubmitBtn');
+      const lockError = document.getElementById('lockError');
+
+      const memoryDialog = document.getElementById('memoryDialog');
+      const memorySymbol = document.getElementById('memorySymbol');
+      const memoryTitle = document.getElementById('memoryTitle');
+      const memoryCloseBtn = document.getElementById('memoryCloseBtn');
+      const memoryBackBtn = document.getElementById('memoryBackBtn');
+      const memoryPhotoFrame = document.getElementById('memoryPhotoFrame');
+      const memoryPhotoImg = document.getElementById('memoryPhotoImg');
+      const memoryPhotoAscii = document.getElementById('memoryPhotoAscii');
+      const memoryPhotoLabel = document.getElementById('memoryPhotoLabel');
+      const toggleAsciiBtn = document.getElementById('toggleAsciiBtn');
+      const memoryText = document.getElementById('memoryText');
+      const memoryCounter = document.getElementById('memoryCounter');
+
+      wireDialogBehaviors(memoryDialog);
+
+      // ============================================================
+      // App state
+      // ============================================================
+      let payload = null;
+      let isDemoMode = false;
+      let act = 'boot'; // 'lock' | 'snowball' | 'breakin' | 'tree'
+      let time = 0;
+
+      // Grid metrics
+      let vw = window.innerWidth;
+      let vh = window.innerHeight;
+      let dpr = Math.min(window.devicePixelRatio || 1, 2);
+      let cellW = 8;
+      let cellH = 14;
+      let cols = 80;
+      let rows = 40;
+      let fontPx = 13;
+
+      // Environment snow, stars, fireplace embers
+      const bgStars = [];
+      const snowFlakes = [];
+      const snowPuffs = [];
+      const hearthEmbers = [];
+
+      // Act 1: Snowball rolling toward cabin
+      let ballProgress = 0; // 0..1
+      let ballVelocity = 0;
+      let ballRotX = 0;
+      let ballRotZ = 0;
+      let isHoldingPush = false;
+      let isDragging = false;
+      let lastPointerX = 0;
+      let lastPointerY = 0;
+      let pointerMovedDist = 0;
+      let holdSpace = false;
+
+      // Act 2: Breaking through cabin entrance
+      let breakInElapsed = 0;
+      let shatterCells = [];
+      let shatterChunks = [];
+      let doorPieces = [];
+      let breakOriginX = 0;
+      let breakOriginY = 0;
+      let breakRadius = 0;
+
+      // Act 3: Cabin interior + organic branching ASCII pine tree
+      let treeCells = [];
+      let treeOrnaments = [];
+      let starMeta = null;
+      let treeMetrics = null;
+      let isTreePaused = false;
+      let openedIds = new Set();
+      let activeScreenHotspots = [];
+      let hoveredHotspotId = null;
+
+      // Memory dialog state
+      let memoryItems = [];
+      let currentPhotoAsciiMode = false;
+      let currentPhotoSrc = '';
+
+      function mulberry32(seed) {
+        let a = seed >>> 0;
+        return function () {
+          a |= 0; a = (a + 0x6D2B79F5) | 0;
+          let t = Math.imul(a ^ (a >>> 15), 1 | a);
+          t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+          return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        };
+      }
+
+      // ============================================================
+      // Sizing & environment
+      // ============================================================
+      function resizeCanvas() {
+        vw = window.innerWidth;
+        vh = window.innerHeight;
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.max(1, Math.floor(vw * dpr));
+        canvas.height = Math.max(1, Math.floor(vh * dpr));
+        canvas.style.width = `${vw}px`;
+        canvas.style.height = `${vh}px`;
+
+        const isCompact = vw < 560;
+        fontPx = isCompact ? 11.5 : vw < 900 ? 12.5 : 13.5;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.font = `${fontPx}px ui-monospace, "SF Mono", "Cascadia Mono", "Menlo", "Consolas", monospace`;
+        const measured = ctx.measureText('M').width;
+        cellW = Math.max(6.4, measured);
+        cellH = Math.round(fontPx * 1.18);
+        cols = Math.max(36, Math.floor(vw / cellW));
+        rows = Math.max(24, Math.floor(vh / cellH));
+
+        initEnvironment();
+        if (payload && (act === 'tree' || act === 'breakin')) {
+          buildBranchingTree();
+        }
+      }
+
+      function initEnvironment() {
+        bgStars.length = 0;
+        const starCount = Math.min(82, Math.max(30, Math.floor((cols * rows) / 78)));
+        for (let i = 0; i < starCount; i++) {
+          bgStars.push({
+            x: Math.random() * cols,
+            y: Math.random() * (rows * 0.56),
+            char: i % 6 === 0 ? '✦' : i % 3 === 0 ? '+' : '·',
+            phase: Math.random() * Math.PI * 2,
+            speed: 0.7 + Math.random() * 1.4,
+          });
+        }
+
+        snowFlakes.length = 0;
+        const flakeCount = Math.min(96, Math.max(40, Math.floor((cols * rows) / 54)));
+        for (let i = 0; i < flakeCount; i++) {
+          snowFlakes.push({
+            x: Math.random() * cols,
+            y: Math.random() * rows,
+            vy: 1.8 + Math.random() * 3.8,
+            sway: 0.6 + Math.random() * 1.4,
+            phase: Math.random() * Math.PI * 2,
+            char: i % 6 === 0 ? '❄' : i % 3 === 0 ? '*' : i % 2 === 0 ? '·' : '.',
+            alpha: 0.25 + Math.random() * 0.55,
+          });
+        }
+
+        hearthEmbers.length = 0;
+        for (let i = 0; i < 6; i++) {
+          hearthEmbers.push({
+            xOff: (Math.random() - 0.5) * 28,
+            yProgress: Math.random(),
+            speed: 0.28 + Math.random() * 0.35,
+            phase: Math.random() * Math.PI * 2,
+            char: i % 2 === 0 ? '·' : '*',
+          });
+        }
+      }
+
+      window.addEventListener('resize', resizeCanvas);
+      resizeCanvas();
+
+      // ============================================================
+      // Act 3 Geometry: Organic Branching ASCII Christmas Tree
+      // (NOT a solid cone! Real trunk spine + distinct staggered limbs)
+      // ============================================================
+      function buildBranchingTree() {
+        const rand = mulberry32(20261226);
+        treeCells = [];
+        treeOrnaments = [];
+
+        const ornamentsInput = Array.isArray(payload?.ornaments) ? payload.ornaments : [];
+        const isCompact = vw < 560;
+        const treeFontPx = isCompact ? 11 : vw < 900 ? 12.2 : 13.4;
+        ctx.font = `${treeFontPx}px ui-monospace, "SF Mono", "Cascadia Mono", "Menlo", "Consolas", monospace`;
+        const cw = Math.max(6.2, ctx.measureText('M').width);
+        const ch = Math.round(treeFontPx * 1.18);
+
+        // Position tree balanced at center (fireplace left, armchair/cocoa/window right)
+        const centerX = vw * (isCompact ? 0.57 : 0.51);
+        const availH = Math.max(250, vh * 0.68);
+        const availW = Math.max(195, vw * (isCompact ? 0.64 : 0.44));
+        const starSpaceRows = 3;
+        const trunkRows = Math.max(3, Math.min(5, Math.round(availH / ch * 0.09)));
+        const foliageRows = Math.max(24, Math.min(36, Math.floor(availH / ch) - starSpaceRows - trunkRows));
+        const maxHalfWChars = Math.max(12, Math.min(23, Math.floor((availW * 0.50) / cw), Math.round(foliageRows * 0.70)));
+
+        const totalRows = starSpaceRows + foliageRows + trunkRows;
+        const topY = Math.max(vh * 0.11, (vh - totalRows * ch) * 0.46);
+        const foliageTopY = topY + starSpaceRows * ch;
+        const foliageBottomY = foliageTopY + foliageRows * ch;
+        const floorY = foliageBottomY + trunkRows * ch;
+
+        treeMetrics = {
+          cw, ch, fontPx: treeFontPx, centerX, topY,
+          foliageTopY, foliageBottomY, floorY, foliageRows, trunkRows, maxHalfWChars,
+        };
+
+        const cellMap = new Map();
+        const setCell = (r, dc, obj) => {
+          if (r < 0 || r >= foliageRows) return;
+          cellMap.set(`${r}:${dc}`, obj);
+        };
+
+        // 1. Visible central wooden trunk spine (behind front clusters, peeks through naturally)
+        const trunkTopRow = 3;
+        for (let r = trunkTopRow; r < foliageRows; r++) {
+          const isLower = r > foliageRows * 0.65;
+          const spineW = isLower ? 1 : 0;
+          for (let dc = -spineW; dc <= spineW; dc++) {
+            const isCenter = dc === 0;
+            const char = isCenter ? (r % 2 === 0 ? '║' : '|') : (r % 2 === 0 ? '|' : '#');
+            const color = isCenter ? '#8c5636' : '#613922';
+            setCell(r, dc, {
+              r, dc,
+              x: centerX + dc * cw,
+              y: foliageTopY + r * ch,
+              char, kind: 'trunk', color,
+              layer: 0,
+              levelNorm: 1 - r / Math.max(1, foliageRows - 1),
+              branchDist: 0,
+              phase: 0,
+            });
+          }
+        }
+
+        // 2. LAYER 0 — Plush dense evergreen back-canopy volume (not transparent, rich green!)
+        const backChars = ['#', '%', '&', '*', 'M', 'W', 'Y', 'v', '^'];
+        const backPalette = ['#133a22', '#1a4d2d', '#226139'];
+        for (let r = 3; r < foliageRows - 1; r++) {
+          const rFrac = r / Math.max(1, foliageRows - 1);
+          const pyramidHW = maxHalfWChars * (0.18 + 0.82 * Math.pow(rFrac, 0.92));
+          // Organic recessed notches between major bough levels
+          const notch = 0.88 + 0.12 * Math.sin(rFrac * Math.PI * 12.0 + 0.4);
+          const backHW = Math.max(1, Math.round(pyramidHW * 0.78 * notch));
+          const levelNorm = 1 - rFrac;
+          for (let dc = -backHW; dc <= backHW; dc++) {
+            const distN = Math.abs(dc) / Math.max(1, maxHalfWChars);
+            const chBack = backChars[Math.floor(rand() * backChars.length)];
+            // Slightly warmer green on fire-facing left side
+            const colBack = dc < 0 && rand() < 0.32 ? '#265732' : backPalette[Math.floor(rand() * backPalette.length)];
+            setCell(r, dc, {
+              r, dc,
+              x: centerX + dc * cw,
+              y: foliageTopY + r * ch,
+              char: chBack,
+              kind: 'back',
+              color: colBack,
+              layer: 0,
+              levelNorm,
+              branchDist: Math.min(1, distN),
+              phase: rFrac * 2.5 + (dc < 0 ? 0 : 0.8),
+            });
+          }
+        }
+
+        // 3. Crown tuft right under the star (rows 0..2)
+        setCell(0, 0, {
+          r: 0, dc: 0, x: centerX, y: foliageTopY,
+          char: '^', kind: 'needle', color: '#78d489', layer: 2, levelNorm: 1, branchDist: 0.05, phase: 0.1,
+        });
+        const crownRows = [
+          { r: 1, glyphs: [[-1, '/'], [0, '*'], [1, '\\']] },
+          { r: 2, glyphs: [[-2, '/'], [-1, '*'], [0, '#'], [1, '*'], [2, '\\']] },
+        ];
+        for (const cr of crownRows) {
+          for (const [dc, g] of cr.glyphs) {
+            setCell(cr.r, dc, {
+              r: cr.r, dc,
+              x: centerX + dc * cw,
+              y: foliageTopY + cr.r * ch,
+              char: g, kind: 'needle',
+              color: dc < 0 ? '#8ac266' : dc === 0 ? '#3d9456' : '#53ab68',
+              layer: 2,
+              levelNorm: 0.94,
+              branchDist: Math.abs(dc) / maxHalfWChars,
+              phase: rand() * Math.PI * 2,
+            });
+          }
+        }
+
+        // 4. LAYER 1 — 7 distinct staggered sweeping side pine limbs extending past the back canopy!
+        const levels = 7;
+        const firstLevelRow = Math.max(4, Math.round(foliageRows * 0.15));
+        const lastLevelRow = foliageRows - 3;
+        const branchTips = [];
+
+        for (let lv = 0; lv < levels; lv++) {
+          const lvFrac = lv / (levels - 1);
+          const baseRow = firstLevelRow + lvFrac * (lastLevelRow - firstLevelRow);
+          const baseReach = Math.max(4, Math.round(maxHalfWChars * (0.25 + 0.75 * Math.pow(lvFrac, 0.92))));
+          const levelNorm = 1 - lvFrac;
+
+          for (const side of [-1, 1]) {
+            const stagger = side === -1 ? -0.45 : 0.45;
+            const attachRow = baseRow + stagger + (rand() - 0.5) * 0.45;
+            const reach = Math.max(3, Math.round(baseReach * (0.93 + rand() * 0.13)));
+            const droopAmt = 1.15 + lvFrac * 1.15;
+
+            for (let step = 1; step <= reach; step++) {
+              const u = step / reach;
+              const dc = side * step;
+              const droop = droopAmt * Math.pow(u, 1.45);
+              const tipLift = u > 0.72 ? -0.65 * Math.pow((u - 0.72) / 0.28, 2) : 0;
+              const coreRow = Math.round(attachRow + droop + tipLift);
+
+              // Firelight rim warmth illuminates left-facing branches facing the hearth
+              const facesFire = side === -1;
+              const fireStrength = facesFire
+                ? Math.max(0, (0.48 + 0.52 * lvFrac) * (0.38 + 0.62 * u))
+                : 0;
+
+              const pickNeedleColor = (isUnder, isTip, isFrost) => {
+                if (isFrost) return rand() < 0.55 ? '#fff1de' : '#ead4b8';
+                if (fireStrength > 0.68 && isTip && rand() < 0.58) return '#e3bd6b';
+                if (fireStrength > 0.46 && rand() < 0.55) return '#a4cc64';
+                if (fireStrength > 0.26 && rand() < 0.52) return '#74c25e';
+                if (isUnder) return rand() < 0.55 ? '#163d25' : '#1f5934';
+                if (u > 0.8) return '#5dc275';
+                const greens = ['#1f5934', '#2d7a46', '#3fa05a', '#5dc275'];
+                return greens[Math.floor(rand() * greens.length)];
+              };
+
+              const isInnerWood = step <= Math.max(1, Math.floor(reach * 0.16)) && lv >= 2;
+              const isTip = step === reach;
+              let coreChar = '*';
+              let coreColor = '';
+              if (isInnerWood) {
+                coreChar = side === -1 ? '/' : '\\';
+                coreColor = '#855233';
+              } else if (isTip) {
+                coreChar = rand() < 0.45 ? '~' : '*';
+                coreColor = pickNeedleColor(false, true, rand() < 0.42);
+              } else {
+                const chars = ['#', '%', '&', '@', '*', 'Y', 'W', 'v', '^'];
+                coreChar = chars[Math.floor(rand() * chars.length)];
+                coreColor = pickNeedleColor(false, u > 0.72, false);
+              }
+
+              setCell(coreRow, dc, {
+                r: coreRow, dc,
+                x: centerX + dc * cw,
+                y: foliageTopY + coreRow * ch,
+                char: coreChar,
+                kind: isInnerWood ? 'wood' : 'needle',
+                color: coreColor,
+                layer: 1,
+                levelNorm,
+                branchDist: Math.min(1, Math.abs(dc) / maxHalfWChars),
+                phase: lv * 0.7 + (side < 0 ? 0 : 1.1),
+              });
+
+              // Thick plush upper foliage tuft
+              if (u < 0.90 && rand() < (0.92 - u * 0.30)) {
+                const uGlyphs = ['^', '#', '%', '&', '*', 'W'];
+                const uChar = side === -1 && rand() < 0.3 ? '/' : side === 1 && rand() < 0.3 ? '\\' : uGlyphs[Math.floor(rand() * uGlyphs.length)];
+                setCell(coreRow - 1, dc, {
+                  r: coreRow - 1, dc,
+                  x: centerX + dc * cw,
+                  y: foliageTopY + (coreRow - 1) * ch,
+                  char: uChar,
+                  kind: 'needle',
+                  color: pickNeedleColor(false, u > 0.55, u > 0.58 && rand() < 0.22),
+                  layer: 1,
+                  levelNorm,
+                  branchDist: Math.min(1, Math.abs(dc) / maxHalfWChars),
+                  phase: lv * 0.7 + (side < 0 ? 0 : 1.1),
+                });
+              }
+
+              // Thick lush lower hanging tuft
+              if (u > 0.08 && u < 0.94 && lv >= 1) {
+                const tuftChance = u < 0.72 ? 0.88 : 0.62;
+                if (rand() < tuftChance) {
+                  const dGlyphs = ['v', 'w', '#', '%', '*', 'Y', '&'];
+                  const isFrostDrop = u > 0.68 && rand() < 0.28;
+                  setCell(coreRow + 1, dc, {
+                    r: coreRow + 1, dc,
+                    x: centerX + dc * cw,
+                    y: foliageTopY + (coreRow + 1) * ch,
+                    char: isFrostDrop ? '~' : dGlyphs[Math.floor(rand() * dGlyphs.length)],
+                    kind: isFrostDrop ? 'frost' : 'needle',
+                    color: pickNeedleColor(true, u > 0.7, isFrostDrop),
+                    layer: 1,
+                    levelNorm,
+                    branchDist: Math.min(1, Math.abs(dc) / maxHalfWChars),
+                    phase: lv * 0.7 + (side < 0 ? 0 : 1.1),
+                  });
+                }
+              }
+
+              // Extra inner-lower fullness so branches feel heavy and lush near the trunk
+              if (lv >= 2 && u > 0.12 && u < 0.56 && rand() < 0.55) {
+                const fGlyphs = ['#', '%', 'v', 'W', '*'];
+                setCell(coreRow + 2, dc, {
+                  r: coreRow + 2, dc,
+                  x: centerX + dc * cw,
+                  y: foliageTopY + (coreRow + 2) * ch,
+                  char: fGlyphs[Math.floor(rand() * fGlyphs.length)],
+                  kind: 'needle',
+                  color: pickNeedleColor(true, false, false),
+                  layer: 1,
+                  levelNorm,
+                  branchDist: Math.min(1, Math.abs(dc) / maxHalfWChars),
+                  phase: lv * 0.7 + (side < 0 ? 0 : 1.1),
+                });
+              }
+
+              if (u >= 0.42 && u <= 0.86 && lv >= 1) {
+                branchTips.push({
+                  lv, side, r: coreRow + 1, dc,
+                  x: centerX + dc * cw,
+                  y: foliageTopY + (coreRow + 1) * ch,
+                  levelNorm,
+                  branchDist: Math.min(1, Math.abs(dc) / maxHalfWChars),
+                });
+              }
+            }
+          }
+        }
+
+        // 5. LAYER 2 — Lush forward-facing 3D bough clusters arching over the trunk!
+        const frontClusters = 6;
+        for (let fc = 0; fc < frontClusters; fc++) {
+          const fFrac = (fc + 0.6) / frontClusters;
+          const centerR = Math.round(firstLevelRow + 1 + fFrac * (lastLevelRow - firstLevelRow - 1));
+          const spanHW = Math.max(2, Math.min(6, Math.round(2.0 + fFrac * 4.0)));
+          const levelNorm = 1 - fFrac;
+
+          for (let dc = -spanHW; dc <= spanHW; dc++) {
+            const u = spanHW > 0 ? Math.abs(dc) / spanHW : 0;
+            const archR = centerR + Math.round(u * u * 1.1);
+            const isFireSide = dc < 0;
+            const frontCol = isFireSide
+              ? (u > 0.5 ? '#a8d16b' : '#84db92')
+              : (u > 0.65 ? '#45a65e' : '#62c277');
+            const fChar = dc === -spanHW ? '/' : dc === spanHW ? '\\' : (rand() < 0.45 ? '#' : rand() < 0.75 ? '%' : '*');
+            setCell(archR, dc, {
+              r: archR, dc,
+              x: centerX + dc * cw,
+              y: foliageTopY + archR * ch,
+              char: fChar,
+              kind: 'needle',
+              color: frontCol,
+              layer: 2,
+              levelNorm,
+              branchDist: Math.min(1, Math.max(0.18, Math.abs(dc) / maxHalfWChars)),
+              phase: fc * 0.9 + 0.5,
+            });
+            // Plush upper highlight row on front bough cluster
+            if (u < 0.7 && archR - 1 >= 2) {
+              setCell(archR - 1, dc, {
+                r: archR - 1, dc,
+                x: centerX + dc * cw,
+                y: foliageTopY + (archR - 1) * ch,
+                char: rand() < 0.5 ? '^' : '#',
+                kind: 'needle',
+                color: isFireSide ? '#84db92' : '#45a65e',
+                layer: 2,
+                levelNorm,
+                branchDist: Math.min(1, Math.max(0.16, Math.abs(dc) / maxHalfWChars)),
+                phase: fc * 0.9 + 0.5,
+              });
+            }
+            // Crisp 1-row dark shadow rim tucked right under each front bough cluster
+            if (u < 0.85 && archR + 1 < foliageRows) {
+              const sKey = `${archR + 1}:${dc}`;
+              const existing = cellMap.get(sKey);
+              if (existing && existing.kind !== 'trunk') {
+                setCell(archR + 1, dc, {
+                  r: archR + 1, dc,
+                  x: centerX + dc * cw,
+                  y: foliageTopY + (archR + 1) * ch,
+                  char: rand() < 0.5 ? 'v' : '_',
+                  kind: 'back',
+                  color: '#0f301b',
+                  layer: 2,
+                  levelNorm,
+                  branchDist: Math.min(1, Math.max(0.16, Math.abs(dc) / maxHalfWChars)),
+                  phase: fc * 0.9 + 0.5,
+                });
+              }
+            }
+          }
+        }
+
+        // 6. Four sweeping diagonal strings of Christmas lights across the tree
+        const rowHalfWidths = new Array(foliageRows).fill(0);
+        for (const c of cellMap.values()) {
+          if (c.kind !== 'trunk' && Math.abs(c.dc) > rowHalfWidths[c.r]) {
+            rowHalfWidths[c.r] = Math.abs(c.dc);
+          }
+        }
+        const strandStarts = [0.16, 0.34, 0.54, 0.74];
+        strandStarts.forEach((sf, sIdx) => {
+          const rStart = Math.max(3, Math.round(sf * (foliageRows - 1)));
+          const rSpan = Math.min(foliageRows - 2 - rStart, Math.round(4 + sIdx * 0.7));
+          if (rSpan < 2) return;
+          const hwStart = Math.max(2, rowHalfWidths[rStart] - 1);
+          const hwEnd = Math.max(3, rowHalfWidths[Math.min(foliageRows - 1, rStart + rSpan)] - 1);
+          const steps = Math.max(hwStart + hwEnd + 2, 10);
+          for (let i = 0; i <= steps; i++) {
+            const u = i / steps; // 0 (upper-left) -> 1 (lower-right)
+            const sag = Math.sin(u * Math.PI) * 1.1;
+            const rr = Math.min(foliageRows - 2, Math.round(rStart + u * rSpan + sag));
+            const dc = Math.round(-hwStart + u * (hwStart + hwEnd));
+            const key = `${rr}:${dc}`;
+            const existing = cellMap.get(key);
+            if (!existing || existing.kind === 'trunk') continue;
+            const isBulb = i % 2 === 0;
+            const bulbColors = ['#fff2a8', '#ffd266', '#ffae45'];
+            cellMap.set(key, {
+              ...existing,
+              char: isBulb ? (i % 4 === 0 ? '✦' : '°') : (u < 0.5 ? '~' : '·'),
+              kind: isBulb ? 'light' : 'garland',
+              color: isBulb ? bulbColors[(i / 2 + sIdx) % bulbColors.length] : '#b88c46',
+              layer: Math.max(2, existing.layer || 1),
+              phase: sIdx * 1.2 + u * 5.0,
+            });
+          }
+        });
+
+        // Plus ~9 subtle warm accent twinkles tucked inside lower branches
+        const lowerNeedleKeys = [...cellMap.entries()]
+          .filter(([, c]) => c.kind === 'needle' && c.layer >= 1 && c.r >= Math.round(foliageRows * 0.32) && Math.abs(c.dc) >= 2)
+          .map(([k]) => k);
+        for (let i = 0; i < Math.min(9, lowerNeedleKeys.length); i++) {
+          const k = lowerNeedleKeys[Math.floor(rand() * lowerNeedleKeys.length)];
+          const cell = cellMap.get(k);
+          if (!cell) continue;
+          cellMap.set(k, {
+            ...cell,
+            char: i % 2 === 0 ? '·' : '✦',
+            kind: 'light',
+            color: i % 3 === 0 ? '#fff0a8' : '#ffbe55',
+            phase: rand() * Math.PI * 2,
+          });
+        }
+
+        // Sort back-to-front by depth layer, then row/column
+        treeCells = [...cellMap.values()].sort((a, b) => (a.layer || 0) - (b.layer || 0) || a.r - b.r || a.dc - b.dc);
+
+        // 5. Sturdy cedar trunk below foliage anchored to cabin wooden floor
+        const trunkBaseHW = Math.max(1, Math.min(2, Math.round(maxHalfWChars * 0.11)));
+        const trunkChars = ['║', '#', '|'];
+        for (let tr = 0; tr < trunkRows; tr++) {
+          const isRoot = tr === trunkRows - 1;
+          const hw = isRoot ? trunkBaseHW + 1 : trunkBaseHW;
+          for (let dc = -hw; dc <= hw; dc++) {
+            let char = trunkChars[(Math.abs(dc) + tr) % trunkChars.length];
+            if (isRoot && dc === -hw) char = '/';
+            else if (isRoot && dc === hw) char = '\\';
+            const color = dc < 0 ? '#9c6340' : dc === 0 ? '#78482c' : '#57331e';
+            treeCells.push({
+              x: centerX + dc * cw,
+              y: foliageBottomY + tr * ch,
+              char, kind: 'trunk', color,
+              levelNorm: 0, branchDist: 0, phase: 0,
+            });
+          }
+        }
+
+        // 6. Cozy wrapped ASCII gifts on the wooden floor under lowest branches
+        const gifts = [
+          { offset: -(trunkBaseHW + 5), col: '#d9485f', ribbon: '#ffe08a', w: 3 },
+          { offset: trunkBaseHW + 4, col: '#69b879', ribbon: '#ffe08a', w: 3 },
+        ];
+        if (maxHalfWChars >= 15) {
+          gifts.push({ offset: -(trunkBaseHW + 9), col: '#e3b868', ribbon: '#ff5268', w: 2 });
+        }
+        for (const gf of gifts) {
+          const gx = centerX + gf.offset * cw;
+          const gy = foliageBottomY + (trunkRows - 1.1) * ch;
+          treeCells.push({
+            x: gx, y: gy - ch * 1.1, char: '✦', kind: 'gift', color: gf.ribbon,
+            levelNorm: 0, branchDist: 0, phase: 0,
+          });
+          treeCells.push({
+            x: gx, y: gy - ch * 0.25, char: '[▓' + (gf.w === 3 ? '▓' : '') + ']', kind: 'gift', color: gf.col,
+            levelNorm: 0, branchDist: 0, phase: 0,
+          });
+          treeCells.push({
+            x: gx, y: gy + ch * 0.55, char: '└' + '─'.repeat(gf.w) + '┘', kind: 'gift', color: gf.col,
+            levelNorm: 0, branchDist: 0, phase: 0,
+          });
+        }
+
+        // 7. Apex golden star
+        starMeta = {
+          id: '__star__',
+          x: centerX,
+          y: foliageTopY - ch * 1.65,
+          title: payload?.star?.title || 'Estrella de Nadal',
+          symbol: '✦',
+          isStar: true,
+          indexInList: 0,
+        };
+
+        // 8. Area-weighted stratified + 2D-relaxed red bauble distribution across the whole tree!
+        const n = ornamentsInput.length;
+        const minRow = Math.max(4, Math.round(foliageRows * 0.17));
+        const maxRow = Math.max(minRow + 2, foliageRows - 3);
+        const horizPattern = [-0.52, 0.58, -0.18, 0.22, -0.70, 0.68, -0.34, 0.42];
+        const nodes = [];
+        for (let i = 0; i < n; i++) {
+          const u = n === 1 ? 0.55 : Math.pow((i + 0.55) / n, 0.72);
+          const rr = Math.min(maxRow, Math.max(minRow, Math.round(minRow + u * (maxRow - minRow))));
+          const maxDC = Math.max(1.2, (rowHalfWidths[rr] || 3) - 1.6);
+          const dc = horizPattern[i % horizPattern.length] * maxDC;
+          nodes.push({
+            i,
+            x: centerX + dc * cw,
+            y: foliageTopY + rr * ch,
+          });
+        }
+        // Lightweight 25-step 2D repulsion so baubles stay balanced and never overlap
+        const minGap = Math.max(38, ch * 2.55);
+        for (let iter = 0; iter < 25; iter++) {
+          for (let a = 0; a < nodes.length; a++) {
+            for (let b = a + 1; b < nodes.length; b++) {
+              const dx = nodes[b].x - nodes[a].x;
+              const dy = nodes[b].y - nodes[a].y;
+              const dist = Math.hypot(dx, dy) || 0.01;
+              if (dist < minGap) {
+                const push = (minGap - dist) * 0.35;
+                const ux = dx / dist, uy = dy / dist;
+                nodes[a].x -= ux * push; nodes[a].y -= uy * push * 0.55;
+                nodes[b].x += ux * push; nodes[b].y += uy * push * 0.55;
+              }
+            }
+          }
+          // Clamp every bauble cleanly inside the real foliage silhouette
+          for (const nd of nodes) {
+            const rr = Math.min(maxRow, Math.max(minRow, Math.round((nd.y - foliageTopY) / ch)));
+            const maxDC = Math.max(1.2, (rowHalfWidths[rr] || 3) - 1.6);
+            nd.y = foliageTopY + rr * ch;
+            nd.x = Math.max(centerX - maxDC * cw, Math.min(centerX + maxDC * cw, nd.x));
+          }
+        }
+        for (const nd of nodes) {
+          const item = ornamentsInput[nd.i];
+          const rr = Math.min(maxRow, Math.max(minRow, Math.round((nd.y - foliageTopY) / ch)));
+          const dc = (nd.x - centerX) / cw;
+          const levelNorm = 1 - rr / Math.max(1, foliageRows - 1);
+          const branchDist = Math.min(1, Math.abs(dc) / Math.max(1, maxHalfWChars));
+          treeOrnaments.push({
+            id: item.id || `orn-${nd.i}`,
+            x: nd.x,
+            y: nd.y,
+            title: item.title || `Record ${nd.i + 1}`,
+            symbol: item.symbol || '●',
+            levelNorm,
+            branchDist,
+            phase: nd.i * 1.17 + 0.4,
+            indexInList: nd.i + 1,
+          });
+        }
+
+        // Unified memory items list: [star, ...ornaments]
+        memoryItems = [
+          {
+            id: '__star__',
+            title: payload?.star?.title || 'Estrella de Nadal',
+            symbol: '✦',
+            colorHex: STAR_GOLD,
+            text: payload?.star?.text || '',
+            photo: payload?.star?.photo || '',
+            displayMode: payload?.star?.displayMode || 'photo',
+            isStar: true,
+          },
+          ...ornamentsInput.map((o, idx) => ({
+            id: o.id || `orn-${idx}`,
+            title: o.title || `Record ${idx + 1}`,
+            symbol: o.symbol || '●',
+            colorHex: BAUBLE_RED,
+            text: o.text || '',
+            photo: o.photo || '',
+            displayMode: o.displayMode || 'photo',
+            isStar: false,
+          })),
+        ];
+
+        updateProgressUI();
+      }
+
+      function getBranchSway(levelNorm, branchDist, phase, layer = 1) {
+        if (isTreePaused || prefersReducedMotion || branchDist <= 0.01) return { sx: 0, sy: 0 };
+        const depthFactor = layer === 0 ? 0.55 : layer === 2 ? 1.15 : 1.0;
+        const breeze = Math.sin(time * 1.12 + levelNorm * 2.2) + 0.35 * Math.sin(time * 1.9 + phase * 0.4);
+        const sx = breeze * (1.2 + branchDist * 4.4) * (0.45 + 0.55 * levelNorm) * depthFactor;
+        const sy = Math.cos(time * 1.45 + branchDist * 2.6 + phase * 0.3) * branchDist * 1.25 * depthFactor;
+        return { sx, sy };
+      }
+
+      // ============================================================
+      // Shared environment rendering
+      // ============================================================
+      function drawSnowAndStars(freezeFactor) {
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.font = `${fontPx}px ui-monospace, "SF Mono", "Cascadia Mono", "Menlo", "Consolas", monospace`;
+
+        for (const s of bgStars) {
+          const twinkle = 0.28 + 0.45 * (0.5 + 0.5 * Math.sin(time * s.speed + s.phase));
+          ctx.fillStyle = s.char === '✦'
+            ? `rgba(255, 238, 196, ${twinkle.toFixed(2)})`
+            : `rgba(245, 218, 184, ${(twinkle * 0.85).toFixed(2)})`;
+          ctx.fillText(s.char, (s.x + 0.5) * cellW, (s.y + 0.5) * cellH);
+        }
+
+        for (const f of snowFlakes) {
+          if (!isTreePaused && !prefersReducedMotion && freezeFactor > 0) {
+            f.y += f.vy * 0.016 * freezeFactor;
+            f.x += Math.sin(time * f.sway + f.phase) * 0.025 * freezeFactor;
+            if (f.y > rows + 1) {
+              f.y = -1;
+              f.x = Math.random() * cols;
+            }
+            if (f.x < -1) f.x = cols + 1;
+            if (f.x > cols + 1) f.x = -1;
+          }
+          ctx.fillStyle = `rgba(255, 245, 232, ${f.alpha.toFixed(2)})`;
+          ctx.fillText(f.char, (f.x + 0.5) * cellW, (f.y + 0.5) * cellH);
+        }
+      }
+
+      // ============================================================
+      // Act 1 — Snowball growing toward a cozy ASCII Cabin
+      // ============================================================
+      function getHillCrestY(xPx) {
+        const horizonRow = Math.floor(rows * 0.64);
+        return horizonRow * cellH + Math.sin(xPx * 0.0085 + 0.4) * cellH * 1.05;
+      }
+
+      function getCabinApproachMetrics(progress) {
+        const horizonRow = Math.floor(rows * 0.64);
+        const ease = progress * progress * (3 - 2 * progress);
+        const cabinX = vw * (0.66 - 0.16 * ease);
+        const scale = 0.50 + 0.68 * Math.pow(progress, 0.85);
+        // Always firmly BELOW the snowy hill crest so the cabin is grounded in snow!
+        const baseY = (horizonRow + 2.4 + progress * 2.2) * cellH;
+        return { horizonRow, cabinX, baseY, scale };
+      }
+
+      function drawApproachingCabin(progress, facadeAlpha, splitOffset) {
+        const { cabinX, baseY, scale } = getCabinApproachMetrics(progress);
+        const cFont = Math.max(9.5, Math.min(20, fontPx * scale));
+        const cw = cFont * 0.62;
+        const ch = cFont * 1.18;
+
+        ctx.save();
+        ctx.globalAlpha = facadeAlpha;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.font = `600 ${cFont.toFixed(1)}px ui-monospace, "SF Mono", "Cascadia Mono", "Menlo", "Consolas", monospace`;
+
+        // Warm golden halo spilling around windows & entrance doorway
+        const glowR = ch * 9.5;
+        const halo = ctx.createRadialGradient(cabinX, baseY - ch * 2.5, ch * 0.6, cabinX, baseY - ch * 2.5, glowR);
+        halo.addColorStop(0, `rgba(255, 198, 96, ${(0.28 + progress * 0.22).toFixed(3)})`);
+        halo.addColorStop(0.55, 'rgba(255, 152, 68, 0.09)');
+        halo.addColorStop(1, 'rgba(255, 152, 68, 0)');
+        ctx.fillStyle = halo;
+        ctx.beginPath();
+        ctx.arc(cabinX, baseY - ch * 2.5, glowR, 0, Math.PI * 2);
+        ctx.fill();
+
+        const leftShift = -splitOffset;
+        const rightShift = splitOffset;
+
+        // Chimney & curling ASCII smoke puffs (with solid opaque backing)
+        const chimX = cabinX + cw * 6 + rightShift * 0.8;
+        const chimTopY = baseY - ch * 10.6;
+        ctx.fillStyle = '#4a3b34';
+        ctx.fillRect(chimX - cw * 1.8, chimTopY, cw * 3.6, ch * 2.3);
+        ctx.fillStyle = '#9c8576';
+        ctx.fillText('▒█▒', chimX, chimTopY + ch * 0.6);
+        ctx.fillText('▒█▒', chimX, chimTopY + ch * 1.5);
+        for (let s = 0; s < 4; s++) {
+          const st = ((time * 0.55 + s * 0.25) % 1);
+          const sx = chimX + Math.sin(time * 1.6 + s * 2) * cw * 1.2 + st * cw * 2.5;
+          const sy = chimTopY - st * ch * 4.2;
+          const sa = (1 - st) * 0.65;
+          ctx.fillStyle = `rgba(244, 232, 218, ${sa.toFixed(2)})`;
+          ctx.fillText(st < 0.35 ? '°' : st < 0.7 ? 'o' : '~', sx, sy);
+        }
+
+        // Solid opaque backing triangles for snow-laden pitched roof (nothing bleeds through!)
+        const drawRoofHalf = (sign, shift) => {
+          ctx.fillStyle = '#3a2518';
+          ctx.beginPath();
+          ctx.moveTo(cabinX + shift, baseY - ch * 9.6);
+          ctx.lineTo(cabinX + sign * cw * 10.4 + shift, baseY - ch * 5.4);
+          ctx.lineTo(cabinX + shift, baseY - ch * 5.4);
+          ctx.closePath();
+          ctx.fill();
+          ctx.fillStyle = '#e8d8c3';
+          ctx.beginPath();
+          ctx.moveTo(cabinX + shift, baseY - ch * 9.5);
+          ctx.lineTo(cabinX + sign * cw * 9.6 + shift, baseY - ch * 5.75);
+          ctx.lineTo(cabinX + shift, baseY - ch * 5.75);
+          ctx.closePath();
+          ctx.fill();
+        };
+        drawRoofHalf(-1, leftShift);
+        drawRoofHalf(1, rightShift);
+
+        // Snow-laden pitched roof splitting softly during break-in
+        const roofLines = [
+          { y: -9.0, text: '      /^~^~^\\      ', color: '#fff6ea' },
+          { y: -8.0, text: '    /▓▓▓▓▓▓▓▓▓\\    ', color: '#f5e4cf' },
+          { y: -7.0, text: '  /▓~^▓▓▓▓▓▓~^▓\\  ', color: '#fff6ea' },
+          { y: -6.0, text: '/~^~^~^~^~^~^~^~^\\', color: '#fff6ea' },
+        ];
+        for (const rl of roofLines) {
+          const half = Math.floor(rl.text.length / 2);
+          ctx.fillStyle = rl.color;
+          ctx.fillText(rl.text.slice(0, half), cabinX - cw * (half * 0.5) + leftShift, baseY + rl.y * ch);
+          ctx.fillText(rl.text.slice(half), cabinX + cw * (half * 0.5) + rightShift, baseY + rl.y * ch);
+        }
+
+        // Solid opaque timber wall rectangles (left & right halves split cleanly during break-in)
+        ctx.fillStyle = '#3d2214';
+        ctx.fillRect(cabinX - cw * 10.2 + leftShift, baseY - ch * 5.55, cw * 10.2, ch * 6.0);
+        ctx.fillRect(cabinX + rightShift, baseY - ch * 5.55, cw * 10.2, ch * 6.0);
+
+        // Dense opaque timber cabin walls
+        const wallRows = [-5.0, -4.0, -3.0, -2.0, -1.0, 0.0];
+        for (let i = 0; i < wallRows.length; i++) {
+          const y = baseY + wallRows[i] * ch;
+          ctx.fillStyle = i % 2 === 0 ? '#7a492b' : '#623820';
+          ctx.fillText('│██████', cabinX - cw * 6.5 + leftShift, y);
+          ctx.fillText('██████│', cabinX + cw * 6.5 + rightShift, y);
+        }
+
+        // Two bright opaque glowing paned windows
+        const drawWin = (wx, wy) => {
+          ctx.fillStyle = '#ffcf6e';
+          ctx.fillRect(wx - cw * 2.1, wy - ch * 0.65, cw * 4.2, ch * 1.3);
+          ctx.fillStyle = '#5c3620';
+          ctx.fillText('[', wx - cw * 1.9, wy);
+          ctx.fillText(']', wx + cw * 1.9, wy);
+          ctx.fillText('┼', wx, wy);
+        };
+        drawWin(cabinX - cw * 6.2 + leftShift, baseY - ch * 3.0);
+        drawWin(cabinX + cw * 6.2 + rightShift, baseY - ch * 3.0);
+
+        // Solid opaque entrance doorway + foundation beam & snowdrift hugging base
+        if (splitOffset < 4) {
+          ctx.fillStyle = '#4d2b17';
+          ctx.fillRect(cabinX - cw * 3.6, baseY - ch * 4.2, cw * 7.2, ch * 4.65);
+          ctx.fillStyle = '#ffd984';
+          ctx.fillText('╭─────╮', cabinX, baseY - ch * 3.85);
+          ctx.fillStyle = '#995c37';
+          ctx.fillText('│▓▓║▓▓│', cabinX, baseY - ch * 2.9);
+          ctx.fillText('│▓▓║▓▓│', cabinX, baseY - ch * 1.95);
+          ctx.fillText('│▓▓║•▓│', cabinX, baseY - ch * 1.0);
+          ctx.fillText('╧═════╧', cabinX, baseY);
+          // Ground contact shadow + fluffy snowbanks tucked tightly around foundation
+          ctx.fillStyle = 'rgba(18, 10, 6, 0.55)';
+          ctx.fillText('░░░░░░░░░░░░░░░░░░░░', cabinX, baseY + ch * 0.52);
+          ctx.fillStyle = '#f5e8d6';
+          ctx.fillText('~^~_~^~  · ·  ~^~_~^~', cabinX, baseY + ch * 0.25);
+        }
+
+        ctx.restore();
+      }
+
+      function getSnowballGeometry() {
+        const groundRow = Math.floor(rows * 0.77);
+        const snowMinR = Math.max(1.9, Math.min(cols, rows) * 0.044);
+        const snowMaxR = Math.max(10.0, Math.min(cols * 0.27, rows * 0.39));
+        const rPx = (snowMinR + ballProgress * (snowMaxR - snowMinR)) * cellH * 0.56;
+        // Start left-of-center and roll along the snowy path straight into the cabin doorway
+        const ease = ballProgress * ballProgress * (3 - 2 * ballProgress);
+        const cxPx = vw * (0.31 + 0.19 * ease);
+        const ballBottomPx = (groundRow + 0.28) * cellH - ballProgress * cellH * 0.35;
+        const cyPx = ballBottomPx - rPx * 0.92;
+        return { groundRow, rPx, cxPx, cyPx };
+      }
+
+      function renderSnowballAct() {
+        const { groundRow, rPx, cxPx, cyPx } = getSnowballGeometry();
+        const { horizonRow, cabinX, baseY } = getCabinApproachMetrics(ballProgress);
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+
+        // 1. Distant spruce silhouettes anchored directly onto the snowy hill crest
+        ctx.font = `${fontPx}px ui-monospace, "SF Mono", "Cascadia Mono", "Menlo", "Consolas", monospace`;
+        const pineSpecs = [
+          { f: 0.09, tall: 5 }, { f: 0.21, tall: 4 },
+          { f: 0.80, tall: 4 }, { f: 0.91, tall: 5 },
+        ];
+        for (const ps of pineSpecs) {
+          const px = ps.f * vw;
+          const pBaseY = getHillCrestY(px) + cellH * 0.4;
+          for (let r = 0; r < ps.tall; r++) {
+            const y = pBaseY - (ps.tall - r) * cellH;
+            ctx.fillStyle = 'rgba(54, 74, 52, 0.62)';
+            const str = r === 0 ? '^' : '/' + '#'.repeat(Math.max(0, r * 2 - 1)) + '\\';
+            ctx.fillText(str, px, y);
+          }
+          ctx.fillStyle = 'rgba(108, 68, 44, 0.72)';
+          ctx.fillText('|', px, pBaseY - cellH * 0.15);
+        }
+
+        // 2. Continuous snowy hillside rising behind & beneath the cabin all the way down!
+        for (let r = horizonRow - 1; r < rows; r++) {
+          const rowY = (r + 0.5) * cellH;
+          const depth = Math.max(0, (r - horizonRow) / Math.max(1, rows - horizonRow));
+          const alpha = 0.28 + (1 - depth * 0.45) * 0.44;
+          const step = r <= groundRow ? 1 : 2;
+          const pathT = Math.max(0, Math.min(1, (rowY - baseY) / Math.max(cellH, groundRow * cellH - baseY)));
+          const pathCenterX = cabinX + (cxPx - cabinX) * pathT;
+          const pathHalfW = Math.max(18, rPx * (0.38 + pathT * 0.72));
+
+          for (let c = 0; c < cols; c += step) {
+            const xPx = (c + 0.5) * cellW;
+            const crestY = getHillCrestY(xPx);
+            if (rowY < crestY) continue;
+            const isCrest = rowY - crestY < cellH * 1.1;
+            const wave = Math.sin(c * 0.26 + r * 0.55);
+            const onPath = rowY >= baseY - cellH * 0.2 && Math.abs(xPx - pathCenterX) < pathHalfW;
+            if (onPath) {
+              ctx.fillStyle = 'rgba(218, 186, 152, 0.54)';
+              ctx.fillText(r >= groundRow ? '=' : '·', xPx, rowY);
+            } else if (isCrest) {
+              ctx.fillStyle = 'rgba(248, 234, 218, 0.62)';
+              ctx.fillText(wave > 0.25 ? '~' : wave < -0.25 ? '_' : '-', xPx, rowY);
+            } else {
+              ctx.fillStyle = `rgba(232, 214, 196, ${alpha.toFixed(2)})`;
+              ctx.fillText(wave > 0.42 ? '·' : wave < -0.55 ? '_' : '.', xPx, rowY);
+            }
+          }
+        }
+
+        // 3. Draw the cozy cabin firmly grounded in the hillside!
+        drawApproachingCabin(ballProgress, 1, 0);
+
+        // Soft warm ground shadow under snowball
+        const shadowCols = Math.ceil((rPx * 1.15) / cellW);
+        const centerCol = Math.floor(cxPx / cellW);
+        ctx.fillStyle = 'rgba(16, 8, 5, 0.66)';
+        for (let dc = -shadowCols; dc <= shadowCols; dc++) {
+          ctx.fillText('░', (centerCol + dc + 0.5) * cellW, (groundRow + 0.42) * cellH);
+        }
+
+        // Gentle tremor right before knocking down the cabin door
+        let shakeX = 0, shakeY = 0;
+        if (ballProgress > 0.80 && !prefersReducedMotion) {
+          const intensity = ((ballProgress - 0.80) / 0.20) * 3.0;
+          shakeX = Math.sin(time * 28) * intensity;
+          shakeY = Math.cos(time * 23) * intensity * 0.55;
+        }
+
+        // Outer soft luminous warm white packed-snow glow
+        const outerGlow = ctx.createRadialGradient(
+          cxPx + shakeX, cyPx + shakeY, rPx * 0.35,
+          cxPx + shakeX, cyPx + shakeY, rPx * 1.38
+        );
+        outerGlow.addColorStop(0, 'rgba(255, 245, 232, 0.22)');
+        outerGlow.addColorStop(0.65, 'rgba(245, 214, 178, 0.08)');
+        outerGlow.addColorStop(1, 'rgba(245, 214, 178, 0)');
+        ctx.fillStyle = outerGlow;
+        ctx.beginPath();
+        ctx.arc(cxPx + shakeX, cyPx + shakeY, rPx * 1.38, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Dense white ASCII snowball
+        const ramps = ':=+*#%@▓█';
+        const lx = -0.42, ly = -0.56, lz = 0.71;
+        const minC = Math.max(0, Math.floor((cxPx - rPx - cellW) / cellW));
+        const maxC = Math.min(cols - 1, Math.ceil((cxPx + rPx + cellW) / cellW));
+        const minR = Math.max(0, Math.floor((cyPx - rPx - cellH) / cellH));
+        const maxR = Math.min(rows - 1, Math.ceil((cyPx + rPx + cellH) / cellH));
+        const cosX = Math.cos(ballRotX), sinX = Math.sin(ballRotX);
+        const cosZ = Math.cos(ballRotZ), sinZ = Math.sin(ballRotZ);
+
+        ctx.font = `700 ${Math.round(fontPx * 1.06)}px ui-monospace, "SF Mono", "Cascadia Mono", "Menlo", "Consolas", monospace`;
+
+        for (let r = minR; r <= maxR; r++) {
+          const py = (r + 0.5) * cellH - cyPx;
+          const ny = py / rPx;
+          if (ny * ny > 1) continue;
+          for (let c = minC; c <= maxC; c++) {
+            const px = (c + 0.5) * cellW - cxPx;
+            const nx = px / rPx;
+            const r2 = nx * nx + ny * ny;
+            if (r2 > 1) continue;
+            const nz = Math.sqrt(1 - r2);
+
+            const rx1 = nx * cosZ - ny * sinZ;
+            const ry1 = nx * sinZ + ny * cosZ;
+            const ry = ry1 * cosX - nz * sinX;
+            const rz = ry1 * sinX + nz * cosX;
+
+            const bump = Math.sin(rx1 * 5.4 + ry * 3.2) * Math.cos(rz * 4.8 - rx1 * 2.5);
+            const ndl = Math.max(0, nx * lx + ny * ly + nz * lz);
+            const shade = Math.max(0.05, Math.min(1, 0.34 + ndl * 0.62 + bump * 0.08));
+
+            const crackPattern = Math.abs(Math.sin(rx1 * 8.5 + ry * 7.2) * Math.cos(rz * 6.4 - rx1 * 4.0));
+            const isCrack = ballProgress > 0.80 && crackPattern < (ballProgress - 0.78) * 0.58;
+
+            if (isCrack) {
+              const crackGlyph = (r + c) % 4 === 0 ? '✦' : (r + c) % 3 === 0 ? '/' : (r + c) % 2 === 0 ? '\\' : '|';
+              ctx.fillStyle = crackGlyph === '✦' ? '#ffe896' : '#c9b39d';
+              ctx.fillText(crackGlyph, (c + 0.5) * cellW + shakeX, (r + 0.5) * cellH + shakeY);
+            } else {
+              const isSparkle = ndl > 0.86 && Math.sin(rx1 * 14 + ry * 12 + time * 1.6) > 0.92;
+              if (isSparkle) {
+                ctx.fillStyle = '#ffffff';
+                ctx.fillText('✦', (c + 0.5) * cellW + shakeX, (r + 0.5) * cellH + shakeY);
+              } else {
+                const idx = Math.min(ramps.length - 1, Math.max(0, Math.floor(shade * ramps.length)));
+                const rr = Math.round(226 + shade * 29);
+                const gg = Math.round(214 + shade * 37);
+                const bb = Math.round(202 + shade * 44);
+                ctx.fillStyle = `rgb(${rr}, ${gg}, ${bb})`;
+                ctx.fillText(ramps[idx], (c + 0.5) * cellW + shakeX, (r + 0.5) * cellH + shakeY);
+              }
+            }
+          }
+        }
+
+        // Kicked snow puffs
+        ctx.font = `${fontPx}px ui-monospace, "SF Mono", "Cascadia Mono", "Menlo", "Consolas", monospace`;
+        for (let i = snowPuffs.length - 1; i >= 0; i--) {
+          const p = snowPuffs[i];
+          p.x += p.vx * 0.016;
+          p.y += p.vy * 0.016;
+          p.vy += 45 * 0.016;
+          p.life -= 0.016;
+          if (p.life <= 0) {
+            snowPuffs.splice(i, 1);
+            continue;
+          }
+          const a = Math.max(0, p.life / p.maxLife);
+          ctx.fillStyle = `rgba(255, 246, 236, ${a.toFixed(2)})`;
+          ctx.fillText(p.char, p.x, p.y);
+        }
+
+        // Progress bar + 6 cabin story prompts
+        const pct = Math.min(100, Math.round(ballProgress * 100));
+        const barLen = 14;
+        const filled = Math.round(ballProgress * barLen);
+        const barStr = '█'.repeat(filled) + '░'.repeat(barLen - filled);
+        snowBar.textContent = `[${barStr}] ${pct}%`;
+        snowBar.classList.toggle('is-hot', ballProgress >= 0.80);
+
+        if (ballProgress < 0.18) {
+          snowPrompt.textContent = payload?.snowPrompt || 'Empeny la bola de neu cap a la caseta...';
+        } else if (ballProgress < 0.38) {
+          snowPrompt.textContent = 'Ja es veu el fum de la xemeneia...';
+        } else if (ballProgress < 0.60) {
+          snowPrompt.textContent = 'Apunta cap a la porta! Cada cop és més gran...';
+        } else if (ballProgress < 0.80) {
+          snowPrompt.textContent = 'Vigila l\'entrada, que la tombarem!';
+        } else if (ballProgress < 0.93) {
+          snowPrompt.textContent = 'Ja gairebé hi som... se sent el foc a dins!';
+        } else {
+          snowPrompt.textContent = 'Una última empenta i cap a dins! ✦';
+        }
+      }
+
+      // ============================================================
+      // Act 2 — Knocking down the cabin entrance to enter!
+      // ============================================================
+      function triggerBreakIn() {
+        if (act !== 'snowball') return;
+        const { rPx, cxPx, cyPx } = getSnowballGeometry();
+        const { cabinX, baseY } = getCabinApproachMetrics(1);
+
+        breakOriginX = cxPx;
+        breakOriginY = cyPx;
+        breakRadius = rPx;
+        breakInElapsed = 0;
+
+        act = 'breakin';
+        snowHud.hidden = true;
+        ballVelocity = 0;
+        isHoldingPush = false;
+        holdSpace = false;
+        canvas.classList.remove('is-snowball', 'is-dragging');
+
+        // Build cabin interior + branching tree immediately behind the doorway
+        buildBranchingTree();
+
+        if (prefersReducedMotion) {
+          shatterCells = [];
+          shatterChunks = [];
+          doorPieces = [];
+          return;
+        }
+
+        // 13 Voronoi snowball chunks
+        const chunkCount = 13;
+        shatterChunks = [];
+        for (let i = 0; i < chunkCount; i++) {
+          let sx, sy;
+          if (i === 0) {
+            sx = cxPx + (Math.random() - 0.5) * rPx * 0.2;
+            sy = cyPx + (Math.random() - 0.5) * rPx * 0.2;
+          } else {
+            const ang = ((i - 1) / (chunkCount - 1)) * Math.PI * 2 + (Math.random() - 0.5) * 0.35;
+            const ring = i % 2 === 0 ? 0.44 : 0.78;
+            sx = cxPx + Math.cos(ang) * rPx * ring;
+            sy = cyPx + Math.sin(ang) * rPx * ring;
+          }
+          const dx = sx - cxPx, dy = sy - cyPx;
+          const d = Math.max(10, Math.hypot(dx, dy));
+          const speed = 260 + Math.random() * 210;
+          shatterChunks.push({
+            sx, sy,
+            vx: (dx / d) * speed + (Math.random() - 0.5) * 65,
+            vy: (dy / d) * speed - 85 - Math.random() * 100,
+            rotSpeed: (Math.random() - 0.5) * 2.4,
+            crackOffset: 10 + Math.random() * 14,
+            delay: Math.random() * 0.12,
+          });
+        }
+
+        // Snapshot dense snowball cells
+        const ramps = ':=+*#%@▓█';
+        const lx = -0.42, ly = -0.56, lz = 0.71;
+        const minC = Math.max(0, Math.floor((cxPx - rPx - cellW) / cellW));
+        const maxC = Math.min(cols - 1, Math.ceil((cxPx + rPx + cellW) / cellW));
+        const minR = Math.max(0, Math.floor((cyPx - rPx - cellH) / cellH));
+        const maxR = Math.min(rows - 1, Math.ceil((cyPx + rPx + cellH) / cellH));
+        const cosX = Math.cos(ballRotX), sinX = Math.sin(ballRotX);
+        const cosZ = Math.cos(ballRotZ), sinZ = Math.sin(ballRotZ);
+
+        shatterCells = [];
+        for (let r = minR; r <= maxR; r++) {
+          const pyAbs = (r + 0.5) * cellH;
+          const ny = (pyAbs - cyPx) / rPx;
+          if (ny * ny > 1) continue;
+          for (let c = minC; c <= maxC; c++) {
+            const pxAbs = (c + 0.5) * cellW;
+            const nx = (pxAbs - cxPx) / rPx;
+            const r2 = nx * nx + ny * ny;
+            if (r2 > 1) continue;
+            const nz = Math.sqrt(1 - r2);
+            const rx1 = nx * cosZ - ny * sinZ;
+            const ry1 = nx * sinZ + ny * cosZ;
+            const ry = ry1 * cosX - nz * sinX;
+            const rz = ry1 * sinX + nz * cosX;
+            const bump = Math.sin(rx1 * 5.4 + ry * 3.2) * Math.cos(rz * 4.8 - rx1 * 2.5);
+            const ndl = Math.max(0, nx * lx + ny * ly + nz * lz);
+            const shade = Math.max(0.05, Math.min(1, 0.34 + ndl * 0.62 + bump * 0.08));
+
+            let bestIdx = 0, bestD = Infinity, secondD = Infinity;
+            for (let i = 0; i < shatterChunks.length; i++) {
+              const d = Math.hypot(pxAbs - shatterChunks[i].sx, pyAbs - shatterChunks[i].sy);
+              if (d < bestD) { secondD = bestD; bestD = d; bestIdx = i; }
+              else if (d < secondD) { secondD = d; }
+            }
+            const idx = Math.min(ramps.length - 1, Math.max(0, Math.floor(shade * ramps.length)));
+            shatterCells.push({
+              x: pxAbs, y: pyAbs,
+              chunkIdx: bestIdx,
+              isEdge: (secondD - bestD) < cellW * 1.6,
+              char: ramps[idx],
+              rr: Math.round(226 + shade * 29),
+              gg: Math.round(214 + shade * 37),
+              bb: Math.round(202 + shade * 44),
+            });
+          }
+        }
+
+        // Tumbling wooden entrance door planks & doorframe pieces!
+        const doorGlyphs = ['║', '═', '▓', '#', '╭', '╮', '─', '•', '│'];
+        const doorColors = ['#a86c46', '#8c5636', '#6e4026'];
+        doorPieces = [];
+        for (let i = 0; i < 28; i++) {
+          const side = i % 2 === 0 ? -1 : 1;
+          const offX = (Math.random() - 0.5) * cellW * 10;
+          const offY = -cellH * (0.5 + Math.random() * 5.5);
+          doorPieces.push({
+            x: cabinX + offX,
+            y: baseY + offY,
+            vx: side * (95 + Math.random() * 210),
+            vy: -130 - Math.random() * 190,
+            rot: (Math.random() - 0.5) * 0.4,
+            rotSpeed: side * (1.8 + Math.random() * 2.5),
+            char: doorGlyphs[i % doorGlyphs.length],
+            color: doorColors[i % doorColors.length],
+          });
+        }
+      }
+
+      function renderBreakInAct() {
+        // Always render cozy cabin interior + fireplace + branching tree RIGHT behind the doorway!
+        renderInteriorAndTree(1, false);
+
+        if (prefersReducedMotion) {
+          const p = Math.min(1, breakInElapsed / 0.45);
+          if (p < 1) {
+            ctx.save();
+            ctx.globalAlpha = 1 - p;
+            drawApproachingCabin(1, 1 - p, p * 40);
+            ctx.restore();
+          } else {
+            enterTreeAct();
+          }
+          return;
+        }
+
+        const totalDuration = 2.45;
+        const buckleEnd = 0.48;
+        const dustGlyphs = ['*', '°', '·', '.'];
+
+        // Exterior cabin facade parts outward & fades away as we enter!
+        if (breakInElapsed < 1.35) {
+          const facP = breakInElapsed / 1.35;
+          const splitPx = Math.pow(facP, 1.4) * (vw * 0.58);
+          const alpha = Math.max(0, 1 - Math.pow(facP, 1.25));
+          drawApproachingCabin(1, alpha, splitPx);
+        }
+
+        // Tumbling wooden door planks
+        if (breakInElapsed >= buckleEnd * 0.5) {
+          const tDoor = breakInElapsed - buckleEnd * 0.5;
+          const doorProg = Math.min(1, tDoor / (totalDuration - buckleEnd * 0.5));
+          const fade = Math.max(0, 1 - Math.pow(doorProg, 1.55));
+          ctx.save();
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.font = `700 ${Math.round(fontPx * 1.4)}px ui-monospace, "SF Mono", Menlo, monospace`;
+          for (const dp of doorPieces) {
+            const x = dp.x + dp.vx * tDoor;
+            const y = dp.y + dp.vy * tDoor + 0.5 * 520 * tDoor * tDoor;
+            if (y > vh + 24) continue;
+            ctx.save();
+            ctx.globalAlpha = fade;
+            ctx.translate(x, y);
+            ctx.rotate(dp.rot + dp.rotSpeed * tDoor);
+            ctx.fillStyle = dp.color;
+            ctx.fillText(dp.char, 0, 0);
+            ctx.restore();
+          }
+          ctx.restore();
+        }
+
+        // Snowball Voronoi chunks cracking & tumbling into snow dust
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.font = `700 ${Math.round(fontPx * 1.06)}px ui-monospace, "SF Mono", "Cascadia Mono", "Menlo", "Consolas", monospace`;
+
+        if (breakInElapsed < buckleEnd) {
+          const u = breakInElapsed / buckleEnd;
+          const sepEase = u * u;
+          for (const cell of shatterCells) {
+            const chunk = shatterChunks[cell.chunkIdx];
+            const dx = chunk.sx - breakOriginX, dy = chunk.sy - breakOriginY;
+            const d = Math.max(1, Math.hypot(dx, dy));
+            const x = cell.x + (dx / d) * chunk.crackOffset * sepEase;
+            const y = cell.y + (dy / d) * chunk.crackOffset * sepEase;
+            ctx.fillStyle = cell.isEdge ? '#ffecad' : `rgb(${cell.rr}, ${cell.gg}, ${cell.bb})`;
+            ctx.fillText(cell.isEdge ? '✦' : cell.char, x, y);
+          }
+        } else {
+          const tBurst = breakInElapsed - buckleEnd;
+          const progress = Math.min(1, tBurst / (totalDuration - buckleEnd));
+          for (const cell of shatterCells) {
+            const chunk = shatterChunks[cell.chunkIdx];
+            const localT = Math.max(0, tBurst - chunk.delay);
+            const dx0 = chunk.sx - breakOriginX, dy0 = chunk.sy - breakOriginY;
+            const d0 = Math.max(1, Math.hypot(dx0, dy0));
+            const rx = cell.x - chunk.sx, ry = cell.y - chunk.sy;
+            const ang = chunk.rotSpeed * localT;
+            const ca = Math.cos(ang), sa = Math.sin(ang);
+            const x = chunk.sx + (dx0 / d0) * chunk.crackOffset + chunk.vx * localT + (rx * ca - ry * sa);
+            const y = chunk.sy + (dy0 / d0) * chunk.crackOffset + chunk.vy * localT + 0.5 * 480 * localT * localT + (rx * sa + ry * ca);
+            const fade = Math.max(0, 1 - Math.pow(progress, 1.35));
+            if (fade <= 0.02 || y > vh + 24 || x < -24 || x > vw + 24) continue;
+            const glyph = progress > 0.65
+              ? dustGlyphs[(Math.abs(Math.round(cell.x)) + Math.abs(Math.round(cell.y))) % dustGlyphs.length]
+              : cell.char;
+            ctx.fillStyle = `rgba(${cell.rr}, ${cell.gg}, ${cell.bb}, ${fade.toFixed(2)})`;
+            ctx.fillText(glyph, x, y);
+          }
+        }
+
+        if (breakInElapsed >= totalDuration) {
+          enterTreeAct();
+        }
+      }
+
+      function enterTreeAct() {
+        act = 'tree';
+        treeHud.hidden = false;
+        titleBanner.hidden = false;
+        dedicationTitle.textContent = payload?.title || 'Bon Nadal ✦';
+        updateProgressUI();
+      }
+
+      // ============================================================
+      // Act 3 — Furnished Cozy Cabin Interior (Beams, Rug, Hearth, Window, Furniture)
+      // ============================================================
+      function renderCabinInterior(fadeAlpha) {
+        if (!treeMetrics) return;
+        const { floorY } = treeMetrics;
+        const isCompact = vw < 560;
+        const iFont = isCompact ? 10.2 : vw < 900 ? 11.4 : 12.6;
+        const cw = iFont * 0.62;
+        const ch = iFont * 1.18;
+
+        ctx.save();
+        ctx.globalAlpha = fadeAlpha;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.font = `${iFont}px ui-monospace, "SF Mono", "Cascadia Mono", "Menlo", "Consolas", monospace`;
+
+        // 0. Lighter, warm honey-cedar fire-lit cabin walls!
+        const wallGrad = ctx.createRadialGradient(
+          vw * 0.36, floorY * 0.52, Math.min(vw, vh) * 0.08,
+          vw * 0.5, floorY * 0.48, Math.max(vw, vh) * 0.78
+        );
+        wallGrad.addColorStop(0, '#4d2e1e');
+        wallGrad.addColorStop(0.55, '#3d2417');
+        wallGrad.addColorStop(1, '#29170f');
+        ctx.fillStyle = wallGrad;
+        ctx.fillRect(0, 0, vw, floorY);
+
+        // 1. Alternating warm horizontal wood-plank bands + clearer honey-timber log seams
+        const logStep = Math.max(2, Math.floor(ch * 3.0));
+        let bandIdx = 0;
+        for (let y = ch * 2.2; y < floorY - ch * 0.4; y += logStep) {
+          if (bandIdx % 2 === 0) {
+            ctx.fillStyle = 'rgba(128, 78, 46, 0.14)';
+            ctx.fillRect(0, y, vw, logStep);
+          }
+          ctx.fillStyle = 'rgba(168, 112, 72, 0.38)';
+          ctx.fillText('─'.repeat(Math.ceil(vw / cw) + 2), vw * 0.5, y);
+          bandIdx++;
+        }
+        // Wooden baseboard molding along wall-floor joint
+        ctx.fillStyle = '#855132';
+        ctx.fillText('═'.repeat(Math.ceil(vw / cw) + 2), vw * 0.5, floorY - ch * 0.4);
+
+        // 2. Ceiling timber beam, angled corner braces & muted warm string lights
+        ctx.fillStyle = 'rgba(104, 62, 38, 0.62)';
+        ctx.fillText('═'.repeat(Math.ceil(vw / cw) + 2), vw * 0.5, ch * 0.7);
+        ctx.fillStyle = 'rgba(84, 50, 30, 0.52)';
+        ctx.fillText('/', cw * 3.2, ch * 1.7); ctx.fillText('/', cw * 2.0, ch * 2.7);
+        ctx.fillText('\\', vw - cw * 3.2, ch * 1.7); ctx.fillText('\\', vw - cw * 2.0, ch * 2.7);
+
+        // Soft scalloped fairy bulb strand draping across upper wall
+        const strandCount = Math.min(28, Math.max(14, Math.floor(vw / (cw * 4.5))));
+        for (let i = 0; i < strandCount; i++) {
+          const u = i / Math.max(1, strandCount - 1);
+          const bx = cw * 4 + u * (vw - cw * 8);
+          const sag = Math.sin(u * Math.PI * 3);
+          const by = ch * 2.1 + Math.abs(sag) * ch * 1.4;
+          const isBulb = i % 2 === 0;
+          const softPulse = prefersReducedMotion ? 0.55 : 0.38 + 0.26 * Math.sin(time * 1.3 + i * 0.8);
+          ctx.fillStyle = isBulb
+            ? `rgba(255, 214, 128, ${softPulse.toFixed(2)})`
+            : 'rgba(116, 78, 52, 0.42)';
+          ctx.fillText(isBulb ? (i % 4 === 0 ? '✦' : '°') : '~', bx, by);
+        }
+
+        // 3. Warm wooden plank floor
+        for (let fy = floorY - ch * 0.2; fy < vh; fy += ch * 1.15) {
+          const rowIdx = Math.round(fy / ch);
+          ctx.fillStyle = rowIdx % 2 === 0 ? 'rgba(116, 70, 42, 0.65)' : 'rgba(88, 52, 31, 0.58)';
+          const plank = (rowIdx % 2 === 0 ? '════╧' : '──╧──').repeat(Math.ceil(vw / (cw * 5)) + 1);
+          ctx.fillText(plank, vw * 0.5, fy);
+        }
+
+        // 4. Cozy woven cabin rug stretching between hearth and beneath the tree
+        const rugCenterX = vw * (isCompact ? 0.44 : 0.46);
+        const rugWChars = Math.max(20, Math.min(54, Math.floor((vw * 0.56) / cw)));
+        const rugInner = '░▒▓'.repeat(Math.ceil(rugWChars / 3)).slice(0, Math.max(6, rugWChars - 4));
+        const rugY = floorY + ch * 0.9;
+        ctx.fillStyle = 'rgba(124, 54, 46, 0.62)';
+        ctx.fillText('╔' + '═'.repeat(rugInner.length + 2) + '╗', rugCenterX, rugY - ch * 0.5);
+        ctx.fillStyle = 'rgba(168, 126, 75, 0.58)';
+        ctx.fillText('≡║ ' + rugInner + ' ║≡', rugCenterX, rugY + ch * 0.35);
+        ctx.fillStyle = 'rgba(124, 54, 46, 0.62)';
+        ctx.fillText('╚' + '═'.repeat(rugInner.length + 2) + '╝', rugCenterX, rugY + ch * 1.15);
+
+        // Tiny charming melted-snow patch & wood splinters near lower-right entry
+        const entryX = Math.min(vw * 0.90, treeMetrics.centerX + treeMetrics.maxHalfWChars * treeMetrics.cw * 0.95);
+        ctx.fillStyle = 'rgba(244, 232, 218, 0.36)';
+        ctx.fillText('· ~ ° * ~ ·', entryX, floorY + ch * 2.1);
+
+        // 5. Enlarged curtained frosty night window on upper-right wall!
+        const winX = vw * 0.84;
+        const winY = Math.max(ch * 8.0, vh * 0.23);
+        const flakeShift = prefersReducedMotion ? 0 : (time * 0.65) % 1;
+        if (!isCompact) {
+          // 17 chars wide x 9 rows tall paned window
+          ctx.fillStyle = '#8c5636';
+          ctx.fillText('═══╤═════════════════╤═══', winX, winY - ch * 4.8);
+          ctx.fillStyle = 'rgba(18, 12, 13, 0.90)';
+          ctx.fillRect(winX - cw * 8.4, winY - ch * 4.1, cw * 16.8, ch * 8.2);
+          ctx.fillStyle = '#b8926e';
+          ctx.fillText('╭───────┬───────╮', winX, winY - ch * 4.0);
+          ctx.fillText('│       │       │', winX, winY - ch * 3.0);
+          ctx.fillText('│       │       │', winX, winY - ch * 2.0);
+          ctx.fillText('│       │       │', winX, winY - ch * 1.0);
+          ctx.fillText('├───────┼───────┤', winX, winY);
+          ctx.fillText('│       │       │', winX, winY + ch * 1.0);
+          ctx.fillText('│       │       │', winX, winY + ch * 2.0);
+          ctx.fillText('│       │       │', winX, winY + ch * 3.0);
+          ctx.fillText('╰───────┴───────╯', winX, winY + ch * 4.0);
+          // Fuller draped burgundy curtains flanking window
+          ctx.fillStyle = '#82343b';
+          for (let r = -4; r <= 4; r++) {
+            const cy = winY + r * ch * 0.98;
+            ctx.fillText(r < 0 ? '(((' : ')))', winX - cw * 10.2, cy);
+            ctx.fillText(r < 0 ? ')))' : '(((', winX + cw * 10.2, cy);
+          }
+          // Wide snowy sill
+          ctx.fillStyle = '#f2e1cc';
+          ctx.fillText('~^~^~^~^~^~^~^~^~', winX, winY + ch * 4.55);
+          // Crescent moon, twinkling stars & falling snow outside
+          ctx.fillStyle = '#ffe9a8';
+          ctx.fillText('☾', winX + cw * 3.8, winY - ch * 2.6);
+          ctx.fillText('✦', winX - cw * 4.4, winY - ch * 2.2);
+          ctx.fillText('·', winX + cw * 1.9, winY - ch * 1.4);
+          ctx.fillStyle = 'rgba(255, 244, 228, 0.78)';
+          ctx.fillText(flakeShift < 0.5 ? '·' : '*', winX - cw * 2.2, winY - ch * (2.6 - flakeShift * 2.2));
+          ctx.fillText(flakeShift > 0.35 ? '*' : '·', winX + cw * 4.2, winY + ch * (0.8 + flakeShift * 1.6));
+          ctx.fillText('·', winX - cw * 4.8, winY + ch * (1.2 + flakeShift * 1.3));
+          ctx.fillText('*', winX + cw * 2.1, winY + ch * (2.0 + flakeShift * 0.8));
+        } else {
+          // Compact enlarged 13 chars wide x 7 rows tall paned window
+          ctx.fillStyle = '#8c5636';
+          ctx.fillText('══╤═════════════╤══', winX, winY - ch * 3.8);
+          ctx.fillStyle = 'rgba(18, 12, 13, 0.90)';
+          ctx.fillRect(winX - cw * 6.4, winY - ch * 3.1, cw * 12.8, ch * 6.2);
+          ctx.fillStyle = '#b8926e';
+          ctx.fillText('╭─────┬─────╮', winX, winY - ch * 3.0);
+          ctx.fillText('│     │     │', winX, winY - ch * 2.0);
+          ctx.fillText('│     │     │', winX, winY - ch * 1.0);
+          ctx.fillText('├─────┼─────┤', winX, winY);
+          ctx.fillText('│     │     │', winX, winY + ch * 1.0);
+          ctx.fillText('│     │     │', winX, winY + ch * 2.0);
+          ctx.fillText('╰─────┴─────╯', winX, winY + ch * 3.0);
+          ctx.fillStyle = '#82343b';
+          for (let r = -3; r <= 3; r++) {
+            const cy = winY + r * ch * 0.98;
+            ctx.fillText(r < 0 ? '((' : '))', winX - cw * 7.8, cy);
+            ctx.fillText(r < 0 ? '))' : '((', winX + cw * 7.8, cy);
+          }
+          ctx.fillStyle = '#f2e1cc';
+          ctx.fillText('~^~^~^~^~^~^~', winX, winY + ch * 3.55);
+          ctx.fillStyle = '#ffe9a8';
+          ctx.fillText('☾', winX + cw * 2.8, winY - ch * 1.8);
+          ctx.fillText('✦', winX - cw * 3.0, winY - ch * 1.6);
+          ctx.fillStyle = 'rgba(255, 244, 228, 0.76)';
+          ctx.fillText(flakeShift < 0.5 ? '·' : '*', winX - cw * 2.0, winY + ch * (0.8 + flakeShift * 0.9));
+          ctx.fillText('*', winX + cw * 2.5, winY + ch * (1.2 + flakeShift * 0.6));
+        }
+
+        // 6. Grand Proportioned Stone Fireplace ("Llar de foc") on the lower-left!
+        const isWideFP = !isCompact;
+        const fpX = Math.max(cw * (isWideFP ? 10.5 : 8.2), vw * (isCompact ? 0.17 : 0.15));
+        const hearthBottomY = floorY + ch * 0.25;
+        const mantelY = hearthBottomY - ch * 8.6; // tall generous 8-9 row fireplace body!
+
+        // Warm golden-amber roaring firelight glow spilling across floor & toward left tree branches
+        const flicker = prefersReducedMotion ? 1 : 0.94 + 0.06 * Math.sin(time * 4.2) + 0.03 * Math.sin(time * 7.1);
+        const fireR = Math.max(190, Math.min(vw, vh) * 0.52) * flicker;
+        const fGlow = ctx.createRadialGradient(fpX, hearthBottomY - ch * 3.0, ch * 1.0, fpX, hearthBottomY - ch * 2.5, fireR);
+        fGlow.addColorStop(0, 'rgba(255, 168, 68, 0.36)');
+        fGlow.addColorStop(0.36, 'rgba(255, 114, 38, 0.16)');
+        fGlow.addColorStop(1, 'rgba(19, 11, 9, 0)');
+        ctx.fillStyle = fGlow;
+        ctx.beginPath();
+        ctx.arc(fpX, hearthBottomY - ch * 2.5, fireR, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Solid opaque stone chimney breast backing (wall logs never bleed through!)
+        const breastTopW = cw * (isWideFP ? 11.4 : 8.4);
+        const breastLowW = cw * (isWideFP ? 13.4 : 10.4);
+        ctx.fillStyle = '#3b2f29';
+        ctx.fillRect(fpX - breastTopW * 0.5, ch * 0.6, breastTopW, Math.max(0, mantelY - ch * 3.6));
+        ctx.fillRect(fpX - breastLowW * 0.5, mantelY - ch * 3.6, breastLowW, ch * 3.6);
+
+        // Proportional tapered stone chimney breast above the mantel
+        for (let cy = mantelY - ch; cy > ch * 0.8; cy -= ch) {
+          const rowStep = Math.round((mantelY - cy) / ch);
+          const breast = rowStep <= 3
+            ? (isWideFP ? '│▓▓▒▓▓▒▓▓▒▓▓│' : '│▓▓▒▓▓▒▓▓│')
+            : (isWideFP ? '│▒▓▓▒▓▓▒▓▓▒│' : '│▒▓▓▒▓▓▒│');
+          ctx.fillStyle = rowStep % 2 === 0 ? '#786255' : '#634f45';
+          ctx.fillText(breast, fpX, cy);
+        }
+
+        // Festive ASCII wreath mounted right on the chimney breast above the mantel!
+        const wY = mantelY - ch * 3.2;
+        ctx.fillStyle = '#2d1c14';
+        ctx.fillRect(fpX - cw * 2.6, wY - ch * 1.35, cw * 5.2, ch * 2.7);
+        ctx.fillStyle = '#3b7d48';
+        ctx.fillText('╭─✿─╮', fpX, wY - ch * 0.9);
+        ctx.fillText('│   │', fpX, wY);
+        ctx.fillText('╰───╯', fpX, wY + ch * 0.9);
+        ctx.fillStyle = '#ff475e';
+        ctx.fillText('✦', fpX, wY + ch * 0.9);
+
+        // Solid opaque wooden mantelpiece backing
+        const mantelW = cw * (isWideFP ? 19.4 : 15.4);
+        ctx.fillStyle = '#4d2c19';
+        ctx.fillRect(fpX - mantelW * 0.5, mantelY - ch * 0.55, mantelW, ch * 1.9);
+
+        // Thick carved wooden mantelpiece + sprig + 2 glowing candles + 3 hanging stockings
+        ctx.fillStyle = '#8c5636';
+        ctx.fillText(isWideFP ? '╔═════════════════╗' : '╔═════════════╗', fpX, mantelY);
+        ctx.fillStyle = '#6e4126';
+        ctx.fillText(isWideFP ? '╚═════════════════╝' : '╚═════════════╝', fpX, mantelY + ch * 0.85);
+        // Tiny evergreen sprig centered on mantel
+        ctx.fillStyle = '#4e9c5e';
+        ctx.fillText('~*~', fpX, mantelY - ch * 0.65);
+        // Two glowing candles
+        const cOff = isWideFP ? cw * 5.2 : cw * 3.6;
+        ctx.fillStyle = '#f5e8d8';
+        ctx.fillText('i', fpX - cOff, mantelY - ch * 0.72);
+        ctx.fillText('i', fpX + cOff, mantelY - ch * 0.72);
+        ctx.fillStyle = '#ffe27a';
+        ctx.fillText('·', fpX - cOff, mantelY - ch * 1.42);
+        ctx.fillText('·', fpX + cOff, mantelY - ch * 1.42);
+        // Three hanging festive stockings
+        const sOff = isWideFP ? cw * 5.6 : cw * 3.8;
+        ctx.fillStyle = '#e0485c'; ctx.fillText('J', fpX - sOff, mantelY + ch * 1.55);
+        ctx.fillStyle = '#f2e0c9'; ctx.fillText('J', fpX, mantelY + ch * 1.55);
+        ctx.fillStyle = '#5ca86b'; ctx.fillText('J', fpX + sOff, mantelY + ch * 1.55);
+
+        // Solid opaque stone hearth surround backing
+        const surroundW = cw * (isWideFP ? 17.6 : 13.6);
+        ctx.fillStyle = '#42342d';
+        ctx.fillRect(fpX - surroundW * 0.5, mantelY + ch * 1.35, surroundW, Math.max(0, hearthBottomY - (mantelY + ch * 1.35)));
+
+        // Wide stone surround enclosing a generous tall open firebox (5–6 rows tall)
+        const boxLine = isWideFP ? '║▓▓▒         ▒▓▓║' : '║▓▓▒     ▒▓▓║';
+        for (let r = 1.9; r <= 7.4; r += 1.0) {
+          ctx.fillStyle = Math.round(r) % 2 === 0 ? '#786155' : '#634f45';
+          ctx.fillText(boxLine, fpX, mantelY + r * ch);
+        }
+        // Solid opaque dark interior firebox recess
+        ctx.fillStyle = '#140906';
+        ctx.fillRect(
+          fpX - cw * (isWideFP ? 4.8 : 2.8),
+          mantelY + ch * 1.9,
+          cw * (isWideFP ? 9.6 : 5.6),
+          ch * 6.1
+        );
+        // Solid opaque sturdy hearth base slab
+        const slabW = cw * (isWideFP ? 19.6 : 15.6);
+        ctx.fillStyle = '#382b25';
+        ctx.fillRect(fpX - slabW * 0.5, hearthBottomY - ch * 0.55, slabW, ch * 1.15);
+        ctx.fillStyle = '#70594d';
+        ctx.fillText(isWideFP ? '▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓' : '▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓', fpX, hearthBottomY);
+
+        // Chunky crossed glowing firewood logs + coals
+        ctx.fillStyle = '#5e321c';
+        ctx.fillText(isWideFP ? '╱═══╲╱═══╲' : '╱═══╲', fpX, hearthBottomY - ch * 1.15);
+        ctx.fillStyle = '#c4461d';
+        ctx.fillText(isWideFP ? ' *~*~*~* ' : ' *~*~* ', fpX, hearthBottomY - ch * 0.9);
+
+        // Lush roaring multi-layered ASCII fire (calm smooth motion, WCAG 2.3.1 safe)
+        const flameFrames = isWideFP
+          ? [
+              { tip: '   ^  ^   ', top: '  (✦)(^)  ', mid: ' )Y*w*Y(  ', low: '*w*w*w*w*' },
+              { tip: '  ^    ^  ', top: '  (^)(✦)  ', mid: ' (Y~w~Y)  ', low: 'w*w*w*w*w' },
+              { tip: '    ^  ^  ', top: ' (✦) (^)  ', mid: ' *Y(w)Y*  ', low: '*~*w*w*~*' },
+              { tip: '  ^  ^    ', top: '  (^) (✦) ', mid: ' (w*Y*w)  ', low: 'w*~*w*~*w' },
+            ]
+          : [
+              { tip: '  ^ ^ ', top: ' (✦^) ', mid: '(Y*wY)', low: '*w*w*w' },
+              { tip: ' ^  ^ ', top: ' (^✦) ', mid: ')Y~wY(', low: 'w*w*w*' },
+              { tip: '  ^   ', top: ' (^)  ', mid: '*Y(w)*', low: '*~*w*~' },
+              { tip: ' ^ ^  ', top: ' (✦)  ', mid: '(w*Y*)', low: 'w*~*w*' },
+            ];
+        const fi = prefersReducedMotion ? 0 : Math.floor(time * 3.1) % flameFrames.length;
+        const fl = flameFrames[fi];
+        ctx.font = `700 ${Math.round(iFont * 1.14)}px ui-monospace, "SF Mono", Menlo, monospace`;
+        ctx.fillStyle = '#cf3419'; ctx.fillText(fl.low, fpX, hearthBottomY - ch * 1.9);
+        ctx.fillStyle = '#ff7d26'; ctx.fillText(fl.mid, fpX, hearthBottomY - ch * 2.85);
+        ctx.fillStyle = '#ffe070'; ctx.fillText(fl.top, fpX, hearthBottomY - ch * 3.75);
+        ctx.fillStyle = '#fff4bd'; ctx.fillText(fl.tip, fpX, hearthBottomY - ch * 4.55);
+
+        // Gently rising embers
+        ctx.font = `${iFont}px ui-monospace, "SF Mono", Menlo, monospace`;
+        for (const em of hearthEmbers) {
+          if (!isTreePaused && !prefersReducedMotion) {
+            em.yProgress = (em.yProgress + em.speed * 0.016) % 1;
+          }
+          const ex = fpX + em.xOff * (1 - em.yProgress * 0.35) + Math.sin(time * 2.1 + em.phase) * 5;
+          const ey = hearthBottomY - ch * 3.2 - em.yProgress * ch * 3.6;
+          const ea = (1 - em.yProgress) * 0.85;
+          ctx.fillStyle = `rgba(255, 210, 114, ${ea.toFixed(2)})`;
+          ctx.fillText(em.char, ex, ey);
+        }
+
+        // Stacked firewood pile tucked neatly beside the hearth
+        if (vw >= 460) {
+          const woodX = fpX + cw * (isWideFP ? 12.2 : 9.6);
+          ctx.fillStyle = '#855233';
+          ctx.fillText('(o)(o)', woodX, hearthBottomY - ch * 1.0);
+          ctx.fillText('(o)(o)(o)', woodX, hearthBottomY - ch * 0.1);
+        }
+
+        // 7. Background Furniture (solid opaque backing; sofa may tuck slightly behind tree!)
+        // Wooden bookshelf with opaque backing
+        if (vw >= 500) {
+          const bsX = vw >= 820 ? vw * 0.31 : winX;
+          const bsY = vw >= 820 ? floorY - ch * 6.4 : winY + ch * 6.8;
+          if (bsY + ch * 2.8 < floorY + ch * 0.5) {
+            ctx.fillStyle = '#26160f';
+            ctx.fillRect(bsX - cw * 4.6, bsY - ch * 2.6, cw * 9.2, ch * 4.9);
+            ctx.fillStyle = '#734429';
+            ctx.fillText('┌───────┐', bsX, bsY - ch * 2.2);
+            ctx.fillText('├───────┤', bsX, bsY - ch * 0.2);
+            ctx.fillText('└───────┘', bsX, bsY + ch * 1.8);
+            ctx.fillStyle = '#85453b'; ctx.fillText('│║ ', bsX - cw * 2.5, bsY - ch * 1.2);
+            ctx.fillStyle = '#4e6e52'; ctx.fillText('║|', bsX, bsY - ch * 1.2);
+            ctx.fillStyle = '#9c7b4a'; ctx.fillText('║│', bsX + cw * 2.5, bsY - ch * 1.2);
+            ctx.fillStyle = '#9c7b4a'; ctx.fillText('│|║', bsX - cw * 2.3, bsY + ch * 0.8);
+            ctx.fillStyle = '#85453b'; ctx.fillText('║ ', bsX + cw * 0.3, bsY + ch * 0.8);
+            ctx.fillStyle = '#4e6e52'; ctx.fillText('|│', bsX + cw * 2.5, bsY + ch * 0.8);
+          }
+        }
+
+        // Large, unmistakable cell-by-cell 3/4 sofa:
+        // Far end on the LEFT (higher, tucked behind opaque green tree!),
+        // Near end on the RIGHT (lower, chunky rolled armrest & foreground foot!)
+        const steamPhase = prefersReducedMotion ? 0 : (time * 1.2) % 1;
+        const sofaFont = isCompact ? 11.4 : vw < 900 ? 13.4 : 15.0;
+        const scw = sofaFont * 0.62;
+        const sch = sofaFont * 1.12;
+        const sofaGrid = [
+          '╭──────────╮                    ',
+          '│░░░░░░░░░░╰──────────╮         ',
+          '│░░░░░░░░░░│░░░░░░░░░░╰───────╮ ',
+          '│░░░░░░░░░░│░░░░░░░░░░│░░░░░░░│ ',
+          '│░░░░░░░░░░│░░░░░░░░░░│░░[✦]░░│ ',
+          '├──────────┴──────────┴─╭─────┴╮',
+          '│▓▓▓▓▓▓▓▓▓▓│▓▓▓▓▓▓▓▓▓▓│▓│░░░░░░│',
+          '│▓▓▓▓▓▓▓▓▓▓│▓▓▓▓▓▓▓▓▓▓│▓│░░░░░░│',
+          '╰──────────┴──────────┴─┤░░░░░░│',
+          ' │░░░░░░░░░░░░░░░░░░░░░░│░░░░░░│',
+          ' ╰─┬────────────────────┤░░░░░░│',
+          '   │                    ╰──────┤',
+          '   ┴                    │      │',
+          '                        ┴      ┴',
+        ];
+        // Part-tag color grid (same 32x14 dimensions) for high-contrast plush 3D shading
+        const sofaMask = [
+          'BBBBBBBBBBBB                    ',
+          'BbbbbbbbbbbBBBBBBBBBBBB         ',
+          'BbbbbbbbbbcbbbbbbbbbbbBBBBBBBBB ',
+          'BbbbbbbbbbcbbbbbbbbbbbcbbbbbbbA ',
+          'BbbbbbbbbbcbbbbbbbbbbbcbbpppbbA ',
+          'SSSSSSSSSSSSSSSSSSSSSSSSAAAAAAAA',
+          'SssssssssscssssssssssscsAaaaaaaA',
+          'SssssssssscssssssssssscsAaaaaaaA',
+          'SSSSSSSSSSSSSSSSSSSSSSSSAAAAAAAA',
+          ' FFFFFFFFFFFFFFFFFFFFFFFAaaaaaaA',
+          ' FfLffffffffffffffffffffAaaaaaaA',
+          '   L                    AAAAAAAA',
+          '   L                    L      L',
+          '                        L      L',
+        ];
+        const sofaColors = {
+          B: '#a8463e', // backrest top highlight
+          b: '#8c3730', // backrest plush body
+          S: '#d16d5f', // seat top firelit velvet edge
+          s: '#b85347', // seat plush cushions
+          A: '#7d312b', // rolled armrest rim
+          a: '#5c221d', // armrest shaded side panel
+          F: '#702b25', // front apron
+          f: '#521e1a', // bottom rail
+          c: '#33110e', // dark cushion crease
+          p: '#f7e4c6', // cream-gold throw pillow
+          L: '#7a492b', // wooden sofa legs
+        };
+        const sofaCols = 32;
+        const sofaW = sofaCols * scw;
+        const sofaTopY = floorY - sch * 11.4;
+        // Anchor on right side of room with far-left ~30% tucked cleanly behind opaque tree!
+        const sofaLeftX = Math.min(
+          vw - sofaW - scw * 0.6,
+          treeMetrics.centerX + treeMetrics.maxHalfWChars * treeMetrics.cw * 0.30
+        );
+
+        ctx.save();
+        // Perspective floor shadow sloping down-right from far-left leg to near-right leg
+        ctx.fillStyle = 'rgba(18, 9, 6, 0.56)';
+        ctx.beginPath();
+        ctx.moveTo(sofaLeftX + scw * 2.0, sofaTopY + sch * 10.6);
+        ctx.lineTo(sofaLeftX + scw * 31.6, sofaTopY + sch * 13.0);
+        ctx.lineTo(sofaLeftX + scw * 30.8, sofaTopY + sch * 14.1);
+        ctx.lineTo(sofaLeftX + scw * 1.4, sofaTopY + sch * 11.4);
+        ctx.closePath();
+        ctx.fill();
+
+        // Render sofa cell-by-cell with exact fixed monospace coordinates (zero font drift!)
+        ctx.font = `600 ${sofaFont.toFixed(1)}px ui-monospace, "SF Mono", "Cascadia Mono", "Menlo", "Consolas", monospace`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        for (let r = 0; r < sofaGrid.length; r++) {
+          const line = sofaGrid[r];
+          const mLine = sofaMask[r];
+          const cy = sofaTopY + r * sch;
+          for (let c = 0; c < line.length; c++) {
+            const chCell = line[c];
+            const tag = mLine[c];
+            if (chCell === ' ' && tag === ' ') continue;
+            const cx = sofaLeftX + c * scw;
+            // Opaque dark burgundy backing cell so cabin wall logs & floor NEVER bleed through!
+            if (tag !== 'L') {
+              ctx.fillStyle = '#2e1310';
+              ctx.fillRect(cx - scw * 0.54, cy - sch * 0.54, scw * 1.08, sch * 1.08);
+            }
+            if (chCell !== ' ') {
+              ctx.fillStyle = sofaColors[tag] || '#8c3730';
+              ctx.fillText(chCell, cx, cy);
+            }
+          }
+        }
+        ctx.restore();
+
+        // Side table with steaming hot cocoa & warm table lamp (left-center beside hearth rug on wide screens)
+        if (vw >= 860) {
+          const tableX = Math.max(fpX + cw * 16.5, vw * 0.30);
+          if (tableX + cw * 4 < treeMetrics.centerX - treeMetrics.maxHalfWChars * treeMetrics.cw * 0.85) {
+            ctx.fillStyle = '#7c4c30';
+            ctx.fillText('┬─────┬', tableX, floorY - ch * 1.35);
+            ctx.fillText('│     │', tableX, floorY - ch * 0.45);
+            ctx.fillStyle = '#ebd6be';
+            ctx.fillText('c[_]', tableX + cw * 1.2, floorY - ch * 2.05);
+            ctx.fillStyle = `rgba(255, 240, 224, ${(0.60 - steamPhase * 0.35).toFixed(2)})`;
+            ctx.fillText(steamPhase < 0.5 ? '~' : '°', tableX + cw * 1.0, floorY - ch * (2.85 + steamPhase * 0.9));
+            const lampX = tableX - cw * 1.8;
+            const lampGlow = ctx.createRadialGradient(lampX, floorY - ch * 2.7, 2, lampX, floorY - ch * 2.7, ch * 5.2);
+            lampGlow.addColorStop(0, 'rgba(255, 212, 128, 0.32)');
+            lampGlow.addColorStop(1, 'rgba(255, 212, 128, 0)');
+            ctx.fillStyle = lampGlow;
+            ctx.beginPath(); ctx.arc(lampX, floorY - ch * 2.7, ch * 5.2, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = '#ffdf92';
+            ctx.fillText('/‾\\', lampX, floorY - ch * 2.7);
+            ctx.fillStyle = '#9c7858';
+            ctx.fillText('│', lampX, floorY - ch * 1.95);
+          }
+        }
+
+        ctx.restore();
+      }
+
+      // ============================================================
+      // Act 3 — Render Cabin Interior + Organic Branching Tree
+      // ============================================================
+      function renderInteriorAndTree(fadeAlpha, enableHotspots) {
+        if (!treeMetrics) return;
+        const { cw, ch, fontPx: tFont, centerX, foliageTopY, foliageBottomY } = treeMetrics;
+
+        // 1. Cozy cabin interior & fireplace first
+        renderCabinInterior(fadeAlpha);
+
+        if (fadeAlpha < 1) {
+          ctx.save();
+          ctx.globalAlpha = fadeAlpha;
+        }
+
+        // Rich deep-pine ambient backing so the dense green tree pops cleanly off warm walls
+        const treeMidY = (foliageTopY + foliageBottomY) * 0.52;
+        const ambR = Math.min(vw, vh) * 0.44;
+        const amb = ctx.createRadialGradient(centerX, treeMidY, 12, centerX, treeMidY, ambR);
+        amb.addColorStop(0, 'rgba(24, 72, 38, 0.34)');
+        amb.addColorStop(0.55, 'rgba(22, 58, 30, 0.14)');
+        amb.addColorStop(1, 'rgba(41, 23, 15, 0)');
+        ctx.fillStyle = amb;
+        ctx.beginPath();
+        ctx.arc(centerX, treeMidY, ambR, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.font = `600 ${tFont}px ui-monospace, "SF Mono", "Cascadia Mono", "Menlo", "Consolas", monospace`;
+
+        // 2a. Selective backing pass: opaque core & sofa-overlap, airy feathery tips & subtle crevices!
+        const sofaRowStart = Math.round(treeMetrics.foliageRows * 0.50);
+        for (const c of treeCells) {
+          if (c.kind === 'gift') continue;
+          const isTrunk = c.kind === 'trunk' || c.kind === 'wood';
+          const isOuterTip = c.char === '~' || c.kind === 'frost' || c.branchDist > 0.82;
+          const coversSofa = c.dc > 0 && c.r >= sofaRowStart && c.branchDist < 0.86;
+          if (!isTrunk && !coversSofa && isOuterTip) continue;
+
+          const { sx, sy } = getBranchSway(c.levelNorm, c.branchDist, c.phase, c.layer || 1);
+          const x = c.x + sx;
+          const y = c.y + sy;
+
+          if (isTrunk) {
+            ctx.fillStyle = '#2b170e';
+            ctx.fillRect(x - cw * 0.56, y - ch * 0.56, cw * 1.12, ch * 1.12);
+          } else if (coversSofa) {
+            ctx.fillStyle = '#0b2415';
+            ctx.fillRect(x - cw * 0.56, y - ch * 0.56, cw * 1.12, ch * 1.12);
+          } else if (c.branchDist < 0.62) {
+            // Subtle deterministic needle crevices let warm wall peek softly through
+            const isCrevice = ((c.r * 7 + Math.abs(c.dc) * 13) % 11 === 0) && c.branchDist > 0.36;
+            if (isCrevice) continue;
+            ctx.fillStyle = '#0b2415';
+            ctx.fillRect(x - cw * 0.56, y - ch * 0.56, cw * 1.12, ch * 1.12);
+          } else {
+            // Soft translucent pine glaze on mid-outer foliage (0.62..0.82)
+            ctx.fillStyle = 'rgba(11, 36, 21, 0.56)';
+            ctx.fillRect(x - cw * 0.48, y - ch * 0.48, cw * 0.96, ch * 0.96);
+          }
+        }
+
+        // 2b. Crisp foreground ASCII glyphs on top of the opaque tree backing
+        for (const c of treeCells) {
+          const { sx, sy } = getBranchSway(c.levelNorm, c.branchDist, c.phase, c.layer || 1);
+          const x = c.x + sx;
+          const y = c.y + sy;
+
+          if (c.kind === 'light') {
+            const breathe = prefersReducedMotion ? 0.85 : 0.42 + 0.58 * (0.5 + 0.5 * Math.sin(time * 2.1 + c.phase));
+            ctx.save();
+            ctx.globalAlpha = fadeAlpha * breathe;
+            ctx.fillStyle = c.color;
+            ctx.font = `700 ${Math.round(tFont * 1.12)}px ui-monospace, "SF Mono", Menlo, monospace`;
+            ctx.fillText(c.char, x, y);
+            ctx.restore();
+          } else if (c.kind === 'garland') {
+            const shimmer = prefersReducedMotion ? 0.9 : 0.72 + 0.28 * (0.5 + 0.5 * Math.sin(time * 1.6 + c.phase));
+            ctx.save();
+            ctx.globalAlpha = fadeAlpha * shimmer;
+            ctx.fillStyle = c.color;
+            ctx.fillText(c.char, x, y);
+            ctx.restore();
+          } else {
+            ctx.fillStyle = c.color;
+            ctx.fillText(c.char, x, y);
+          }
+        }
+
+        if (enableHotspots) activeScreenHotspots = [];
+
+        // 3. Hanging festive RED baubles attached to branches with tiny golden hangers
+        for (const orn of treeOrnaments) {
+          const { sx, sy } = getBranchSway(orn.levelNorm, orn.branchDist, orn.phase);
+          const hangSway = (isTreePaused || prefersReducedMotion) ? 0 : Math.sin(time * 1.65 + orn.phase) * 0.95;
+          const x = orn.x + sx + hangSway;
+          const y = orn.y + sy;
+
+          const isOpened = openedIds.has(orn.id);
+          const isHovered = enableHotspots && hoveredHotspotId === orn.id;
+          const pulse = prefersReducedMotion ? 1 : 0.88 + 0.14 * Math.sin(time * 2.2 + orn.phase);
+
+          const haloR = isHovered ? 26 : isOpened ? 13 : 19 * pulse;
+          const gHalo = ctx.createRadialGradient(x, y, 1, x, y, haloR);
+          gHalo.addColorStop(0, BAUBLE_RED_GLOW);
+          gHalo.addColorStop(1, 'rgba(255, 55, 80, 0)');
+          ctx.save();
+          ctx.globalAlpha = fadeAlpha * (isHovered ? 0.95 : isOpened ? 0.42 : 0.76);
+          ctx.fillStyle = gHalo;
+          ctx.beginPath();
+          ctx.arc(x, y, haloR, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+
+          ctx.save();
+          ctx.globalAlpha = fadeAlpha;
+          // Tiny golden hanger hook above the bauble
+          ctx.font = `600 ${Math.max(8, Math.round(tFont * 0.78))}px ui-monospace, Menlo, monospace`;
+          ctx.fillStyle = '#e8c468';
+          ctx.fillText("'", x - hangSway * 0.3, y - ch * 0.56);
+
+          // Red bauble glyph
+          ctx.font = `700 ${Math.round(tFont * (isHovered ? 1.72 : 1.52))}px ui-monospace, "SF Mono", Menlo, monospace`;
+          ctx.fillStyle = isOpened ? BAUBLE_RED_OPENED : BAUBLE_RED;
+          ctx.fillText(orn.symbol, x, y);
+
+          if (isHovered) {
+            ctx.font = `600 ${Math.round(tFont * 1.15)}px ui-monospace, Menlo, monospace`;
+            ctx.fillStyle = STAR_GOLD;
+            ctx.fillText('[', x - cw * 1.9, y);
+            ctx.fillText(']', x + cw * 1.9, y);
+          }
+
+          ctx.font = `700 ${Math.max(8, Math.round(tFont * 0.7))}px ui-monospace, Menlo, monospace`;
+          if (isOpened) {
+            ctx.fillStyle = STAR_GOLD;
+            ctx.fillText('✦', x + cw * 0.95, y - ch * 0.45);
+          } else {
+            ctx.fillStyle = '#ffd6dc';
+            ctx.fillText('°', x - cw * 0.48, y - ch * 0.34);
+          }
+          ctx.restore();
+
+          if (enableHotspots) {
+            activeScreenHotspots.push({
+              id: orn.id,
+              title: orn.title,
+              symbol: orn.symbol,
+              sx: x,
+              sy: y,
+              radius: Math.max(28, tFont * 2.3),
+              indexInList: orn.indexInList,
+            });
+          }
+        }
+
+        // 4. Radiant multi-character golden ASCII Star at apex
+        if (starMeta) {
+          const starSway = (isTreePaused || prefersReducedMotion) ? 0 : Math.sin(time * 1.12 + 0.2) * 1.5;
+          const sx = starMeta.x + starSway;
+          const sy = starMeta.y;
+          const isHovered = enableHotspots && hoveredHotspotId === starMeta.id;
+          const isOpened = openedIds.has(starMeta.id);
+          const pulse = prefersReducedMotion ? 1 : 0.92 + 0.12 * Math.sin(time * 1.8);
+
+          const haloR = (isHovered ? 50 : 40) * pulse;
+          const gStar = ctx.createRadialGradient(sx, sy, 2, sx, sy, haloR);
+          gStar.addColorStop(0, 'rgba(255, 233, 138, 0.85)');
+          gStar.addColorStop(0.45, 'rgba(255, 184, 77, 0.28)');
+          gStar.addColorStop(1, 'rgba(255, 184, 77, 0)');
+          ctx.fillStyle = gStar;
+          ctx.beginPath();
+          ctx.arc(sx, sy, haloR, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.save();
+          ctx.font = `600 ${Math.round(tFont * 0.95)}px ui-monospace, "SF Mono", Menlo, monospace`;
+          ctx.fillStyle = isOpened ? 'rgba(255, 233, 138, 0.65)' : 'rgba(255, 214, 108, 0.85)';
+          ctx.fillText('\\ | /', sx, sy - ch * 0.95);
+          ctx.fillText('─   ─', sx, sy);
+          ctx.fillText('/ | \\', sx, sy + ch * 0.95);
+
+          ctx.font = `700 ${Math.round(tFont * (isHovered ? 2.4 : 2.1))}px ui-monospace, "SF Mono", Menlo, monospace`;
+          ctx.fillStyle = STAR_GOLD;
+          ctx.fillText('✦', sx, sy);
+          ctx.restore();
+
+          if (enableHotspots) {
+            activeScreenHotspots.push({
+              id: starMeta.id,
+              title: starMeta.title,
+              symbol: '✦',
+              sx,
+              sy,
+              radius: Math.max(34, tFont * 2.9),
+              indexInList: 0,
+            });
+          }
+        }
+
+        if (fadeAlpha < 1) {
+          ctx.restore();
+        }
+      }
+
+      // ============================================================
+      // Main loop
+      // ============================================================
+      let lastTs = performance.now();
+      function frame(ts) {
+        const dt = Math.min(0.05, Math.max(0.001, (ts - lastTs) / 1000));
+        lastTs = ts;
+        if (!isTreePaused || act !== 'tree') {
+          time += dt;
+        }
+
+        ctx.clearRect(0, 0, vw, vh);
+
+        if (act === 'lock') {
+          drawSnowAndStars(0.75);
+        } else if (act === 'snowball') {
+          const pushInput = (isHoldingPush || holdSpace) ? 0.46 : 0;
+          if (pushInput > 0) {
+            ballVelocity = Math.min(0.40, ballVelocity + pushInput * dt);
+            spawnSnowPuffs(2);
+          }
+          if (ballVelocity > 0.001) {
+            ballProgress = Math.min(1, ballProgress + ballVelocity * dt * 0.145);
+            ballRotX += ballVelocity * dt * 5.2;
+            ballRotZ += ballVelocity * dt * 1.9;
+            ballVelocity *= Math.pow(0.32, dt);
+          }
+          drawSnowAndStars(1);
+          renderSnowballAct();
+          if (ballProgress >= 0.995) {
+            triggerBreakIn();
+          }
+        } else if (act === 'breakin') {
+          breakInElapsed += dt;
+          renderBreakInAct();
+        } else if (act === 'tree') {
+          renderInteriorAndTree(1, true);
+        }
+
+        requestAnimationFrame(frame);
+      }
+
+      function spawnSnowPuffs(count) {
+        const { rPx, cxPx, groundRow } = getSnowballGeometry();
+        const byPx = (groundRow + 0.2) * cellH;
+        for (let i = 0; i < count; i++) {
+          if (snowPuffs.length > 46) break;
+          snowPuffs.push({
+            x: cxPx + (Math.random() - 0.5) * rPx * 1.15,
+            y: byPx - Math.random() * 8,
+            vx: (Math.random() - 0.5) * 95 - 18,
+            vy: -30 - Math.random() * 58,
+            life: 0.45 + Math.random() * 0.4,
+            maxLife: 0.85,
+            char: i % 2 === 0 ? '*' : '°',
+          });
+        }
+      }
+
+      function impulseSnowball(amount) {
+        if (act !== 'snowball') return;
+        ballVelocity = Math.min(0.68, ballVelocity + amount * 0.55);
+        ballProgress = Math.min(1, ballProgress + amount * 0.026);
+        ballRotX += amount * 0.85;
+        ballRotZ += amount * 0.28;
+        spawnSnowPuffs(3);
+      }
+
+      // ============================================================
+      // Pointer & keyboard interactions
+      // ============================================================
+      function findHotspotAt(x, y) {
+        let best = null;
+        let bestDist = Infinity;
+        for (const h of activeScreenHotspots) {
+          const d = Math.hypot(x - h.sx, y - h.sy);
+          if (d <= h.radius && d < bestDist) {
+            bestDist = d;
+            best = h;
+          }
+        }
+        return best;
+      }
+
+      canvas.addEventListener('pointerdown', (e) => {
+        if (e.button !== 0 && e.pointerType === 'mouse') return;
+        isDragging = true;
+        lastPointerX = e.clientX;
+        lastPointerY = e.clientY;
+        pointerMovedDist = 0;
+        canvas.setPointerCapture?.(e.pointerId);
+
+        if (act === 'snowball') {
+          canvas.classList.add('is-dragging');
+          isHoldingPush = true;
+          impulseSnowball(0.16);
+        }
+      });
+
+      canvas.addEventListener('pointermove', (e) => {
+        const dx = e.clientX - lastPointerX;
+        const dy = e.clientY - lastPointerY;
+        lastPointerX = e.clientX;
+        lastPointerY = e.clientY;
+
+        if (isDragging) {
+          const dist = Math.hypot(dx, dy);
+          pointerMovedDist += dist;
+          if (act === 'snowball') {
+            impulseSnowball(Math.min(0.16, dist * 0.0042));
+          }
+        } else if (act === 'tree') {
+          const hit = findHotspotAt(e.clientX, e.clientY);
+          if (hit) {
+            hoveredHotspotId = hit.id;
+            canvas.classList.add('is-hovering');
+            ornamentTooltip.textContent = `↳ ${hit.symbol} ${hit.title}`;
+            ornamentTooltip.style.left = `${hit.sx}px`;
+            ornamentTooltip.style.top = `${hit.sy}px`;
+            ornamentTooltip.hidden = false;
+          } else {
+            hoveredHotspotId = null;
+            canvas.classList.remove('is-hovering');
+            ornamentTooltip.hidden = true;
+          }
+        }
+      });
+
+      function endPointer(e) {
+        if (!isDragging) return;
+        isDragging = false;
+        isHoldingPush = false;
+        canvas.classList.remove('is-dragging');
+        if (act === 'tree' && pointerMovedDist < 14) {
+          const hit = findHotspotAt(e.clientX, e.clientY);
+          if (hit) {
+            openMemoryByIndex(hit.indexInList);
+          }
+        }
+      }
+      canvas.addEventListener('pointerup', endPointer);
+      canvas.addEventListener('pointercancel', endPointer);
+      canvas.addEventListener('pointerleave', () => {
+        hoveredHotspotId = null;
+        ornamentTooltip.hidden = true;
+        canvas.classList.remove('is-hovering');
+      });
+
+      snowPushBtn.addEventListener('click', () => impulseSnowball(0.28));
+      snowPushBtn.addEventListener('pointerdown', () => { isHoldingPush = true; });
+      window.addEventListener('pointerup', () => { isHoldingPush = false; });
+
+      window.addEventListener('keydown', (e) => {
+        if (act === 'snowball' && !memoryDialog.open) {
+          if (e.code === 'Space' || e.code === 'ArrowRight' || e.code === 'Enter') {
+            if (document.activeElement?.tagName === 'BUTTON' && e.code === 'Enter') return;
+            e.preventDefault();
+            holdSpace = true;
+            impulseSnowball(0.18);
+          }
+        }
+      });
+      window.addEventListener('keyup', (e) => {
+        if (e.code === 'Space' || e.code === 'ArrowRight' || e.code === 'Enter') {
+          holdSpace = false;
+        }
+      });
+
+      pauseBtn.addEventListener('click', () => {
+        isTreePaused = !isTreePaused;
+        pauseBtn.textContent = isTreePaused ? '[ ▶ Reprèn ]' : '[ ⏸ Pausa ]';
+      });
+
+      soundBtn.addEventListener('click', () => {
+        const isOn = MusicBox.toggle();
+        soundBtn.textContent = isOn ? '[ ♫ So: ON ]' : '[ ♫ So: OFF ]';
+      });
+
+      replayBtn.addEventListener('click', () => {
+        treeHud.hidden = true;
+        titleBanner.hidden = true;
+        ornamentTooltip.hidden = true;
+        hoveredHotspotId = null;
+        startSnowballAct();
+      });
+
+      // ============================================================
+      // Memory Card & Color ASCII Photo Renderer
+      // ============================================================
+      function updateProgressUI() {
+        const total = memoryItems.length;
+        const opened = memoryItems.filter((it) => openedIds.has(it.id)).length;
+        const label = `✦ ${opened} / ${total} descoberts`;
+        progressPill.textContent = label;
+        memoryCounter.textContent = label;
+        if (total > 0 && opened >= total) {
+          treeHintLine.textContent = '✦ Has descobert tots els records de l\'arbre! ♥';
+          treeHintLine.classList.add('is-complete');
+        } else {
+          treeHintLine.textContent = 'Toca cada bola vermella i l\'estrella per obrir els teus records ✦';
+          treeHintLine.classList.remove('is-complete');
+        }
+      }
+
+      function renderImageToColorAscii(imgEl, outCanvas) {
+        if (!imgEl.naturalWidth || !imgEl.naturalHeight) return;
+        const asciiCols = 74;
+        const aspect = imgEl.naturalHeight / imgEl.naturalWidth;
+        const asciiRows = Math.max(16, Math.min(48, Math.round(asciiCols * aspect * 0.52)));
+
+        const sample = document.createElement('canvas');
+        sample.width = asciiCols;
+        sample.height = asciiRows;
+        const sCtx = sample.getContext('2d', { willReadFrequently: true });
+        sCtx.drawImage(imgEl, 0, 0, asciiCols, asciiRows);
+        const pixels = sCtx.getImageData(0, 0, asciiCols, asciiRows).data;
+
+        const cw = 7, ch = 12;
+        outCanvas.width = asciiCols * cw;
+        outCanvas.height = asciiRows * ch;
+        const oCtx = outCanvas.getContext('2d');
+        oCtx.fillStyle = '#0d0806';
+        oCtx.fillRect(0, 0, outCanvas.width, outCanvas.height);
+        oCtx.font = 'bold 11px ui-monospace, "SF Mono", Menlo, monospace';
+        oCtx.textAlign = 'center';
+        oCtx.textBaseline = 'middle';
+
+        const ramp = ' .:-=+*#%@';
+        for (let y = 0; y < asciiRows; y++) {
+          for (let x = 0; x < asciiCols; x++) {
+            const idx = (y * asciiCols + x) * 4;
+            const r = pixels[idx], g = pixels[idx + 1], b = pixels[idx + 2];
+            const lum = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+            const glyph = ramp[Math.min(ramp.length - 1, Math.floor(lum * ramp.length))];
+            const boost = 1.18;
+            oCtx.fillStyle = `rgb(${Math.min(255, Math.round(r * boost + 18))}, ${Math.min(255, Math.round(g * boost + 18))}, ${Math.min(255, Math.round(b * boost + 18))})`;
+            oCtx.fillText(glyph, x * cw + cw * 0.5, y * ch + ch * 0.5);
+          }
+        }
+      }
+
+      function applyPhotoViewMode() {
+        if (!currentPhotoSrc) return;
+        if (currentPhotoAsciiMode) {
+          memoryPhotoImg.hidden = true;
+          memoryPhotoAscii.hidden = false;
+          toggleAsciiBtn.textContent = '[ ▣ Foto original ]';
+          memoryPhotoLabel.textContent = '· · ▓ Art ASCII a color · ·';
+          if (memoryPhotoImg.complete && memoryPhotoImg.naturalWidth > 0) {
+            renderImageToColorAscii(memoryPhotoImg, memoryPhotoAscii);
+          } else {
+            memoryPhotoImg.onload = () => {
+              if (currentPhotoAsciiMode) renderImageToColorAscii(memoryPhotoImg, memoryPhotoAscii);
+            };
+          }
+        } else {
+          memoryPhotoImg.hidden = false;
+          memoryPhotoAscii.hidden = true;
+          toggleAsciiBtn.textContent = '[ ▓ Veure en ASCII ]';
+          memoryPhotoLabel.textContent = '· · ▣ Polaroid · ·';
+        }
+      }
+
+      function openMemoryByIndex(idx) {
+        if (!memoryItems.length || idx < 0 || idx >= memoryItems.length) return;
+        const item = memoryItems[idx];
+        openedIds.add(item.id);
+        updateProgressUI();
+
+        memorySymbol.textContent = item.symbol;
+        memorySymbol.style.color = item.colorHex;
+        memoryTitle.textContent = item.title;
+        memoryText.textContent = item.text || '';
+
+        if (item.photo) {
+          currentPhotoSrc = item.photo;
+          currentPhotoAsciiMode = item.displayMode === 'ascii';
+          memoryPhotoFrame.hidden = false;
+          memoryPhotoImg.src = item.photo;
+          applyPhotoViewMode();
+        } else {
+          currentPhotoSrc = '';
+          memoryPhotoFrame.hidden = true;
+          memoryPhotoImg.removeAttribute('src');
+        }
+
+        if (!memoryDialog.open) memoryDialog.showModal();
+      }
+
+      toggleAsciiBtn.addEventListener('click', () => {
+        currentPhotoAsciiMode = !currentPhotoAsciiMode;
+        applyPhotoViewMode();
+      });
+      memoryCloseBtn.addEventListener('click', () => closeTopLayer(memoryDialog));
+      memoryBackBtn.addEventListener('click', () => closeTopLayer(memoryDialog));
+
+      // ============================================================
+      // Act transitions & encrypted vault loading
+      // ============================================================
+      function startSnowballAct() {
+        act = 'snowball';
+        ballProgress = 0;
+        ballVelocity = 0;
+        ballRotX = 0;
+        ballRotZ = 0;
+        snowPuffs.length = 0;
+        snowHud.hidden = false;
+        lockOverlay.hidden = true;
+        treeHud.hidden = true;
+        titleBanner.hidden = true;
+        canvas.classList.add('is-snowball');
+        canvas.classList.remove('is-hovering');
+      }
+
+      function showLockScreen(vault, initialKey, initialError) {
+        act = 'lock';
+        snowHud.hidden = true;
+        treeHud.hidden = true;
+        titleBanner.hidden = true;
+        lockOverlay.hidden = false;
+        canvas.classList.remove('is-snowball', 'is-hovering', 'is-dragging');
+        lockError.textContent = initialError || '';
+
+        const mode = vault.mode;
+        lockKeyGroup.hidden = !(mode === 'link' || mode === 'both');
+        lockPassGroup.hidden = !(mode === 'passphrase' || mode === 'both');
+        lockKeyInput.value = initialKey || '';
+        lockPassInput.value = '';
+
+        if (vault.hint) {
+          lockHintBox.textContent = `Pista: ${vault.hint}`;
+          lockHintBox.hidden = false;
+        } else {
+          lockHintBox.hidden = true;
+        }
+
+        if (mode === 'link') {
+          lockHeading.textContent = 'Falta la clau de l\'enllaç';
+          lockDesc.textContent = 'Assegura\'t d\'obrir l\'enllaç privat complet (que acaba en #k=...) o enganxa la clau secreta aquí sota.';
+        } else if (mode === 'passphrase') {
+          lockHeading.textContent = 'Digues la frase secreta';
+          lockDesc.textContent = 'Aquest arbre només s\'obre amb la vostra paraula o frase secreta.';
+        } else {
+          lockHeading.textContent = 'Doble protecció';
+          lockDesc.textContent = 'Cal la clau de l\'enllaç privat (#k=...) i la vostra frase secreta.';
+        }
+
+        lockForm.onsubmit = async (e) => {
+          e.preventDefault();
+          lockError.textContent = '';
+          lockSubmitBtn.disabled = true;
+          lockSubmitBtn.textContent = '[ ◌ Desxifrant... ]';
+          try {
+            const key = (mode === 'link' || mode === 'both') ? (lockKeyInput.value.trim() || initialKey) : '';
+            const passphrase = (mode === 'passphrase' || mode === 'both') ? lockPassInput.value : '';
+            payload = await window.MacoCrypto.decryptVault(vault, { key, passphrase });
+            isDemoMode = false;
+            demoBadge.hidden = true;
+            startSnowballAct();
+          } catch (err) {
+            lockError.textContent = err?.message || 'No s\'ha pogut desxifrar el regal.';
+          } finally {
+            lockSubmitBtn.disabled = false;
+            lockSubmitBtn.textContent = '[ ✦ Obrir el regal ]';
+          }
+        };
+      }
+
+      async function boot() {
+        const forceDemo = new URLSearchParams(location.search).get('demo') === '1';
+        if (forceDemo) {
+          isDemoMode = true;
+          demoBadge.hidden = false;
+          payload = createDemoPayload();
+          startSnowballAct();
+          return;
+        }
+
+        const hashParams = window.MacoCrypto.parseHashParams(location.hash);
+        let vault = null;
+        let previewKey = '';
+
+        const embeddedEl = document.getElementById('embedded-vault');
+        if (embeddedEl && embeddedEl.textContent.trim()) {
+          try { vault = JSON.parse(embeddedEl.textContent.trim()); } catch (_err) { vault = null; }
+        }
+
+        if (!vault && hashParams.preview) {
+          try {
+            const rawVault = sessionStorage.getItem('maco_preview_vault');
+            if (rawVault) {
+              vault = JSON.parse(rawVault);
+              previewKey = sessionStorage.getItem('maco_preview_key') || '';
+            }
+          } catch (_err) { vault = null; }
+        }
+
+        if (!vault && location.protocol !== 'file:') {
+          try {
+            const res = await fetch('./vault.enc.json', { cache: 'no-store' });
+            if (res.ok) vault = await res.json();
+          } catch (_err) {}
+        }
+
+        if (vault && vault.v === 1) {
+          isDemoMode = false;
+          demoBadge.hidden = true;
+          const activeKey = hashParams.key || previewKey;
+          if (vault.mode === 'link' && activeKey) {
+            try {
+              payload = await window.MacoCrypto.decryptVault(vault, { key: activeKey });
+              startSnowballAct();
+              return;
+            } catch (err) {
+              showLockScreen(vault, activeKey, err?.message || 'Clau invàlida.');
+              return;
+            }
+          }
+          showLockScreen(vault, activeKey, '');
+          return;
+        }
+
+        isDemoMode = true;
+        demoBadge.hidden = false;
+        payload = createDemoPayload();
+        startSnowballAct();
+      }
+
+      requestAnimationFrame(frame);
+      boot();
+    })();
+  </script>
+</body>
+</html>

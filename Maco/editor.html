@@ -1,0 +1,1280 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Editor Privat ✦ Arbre de Nadal ASCII</title>
+  <script src="./crypto.js"></script>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #130b09;
+      --surface: #1d120e;
+      --surface-2: #261813;
+      --border: rgba(242, 198, 134, 0.28);
+      --border-strong: rgba(255, 224, 138, 0.5);
+      --ink: #fbf1e4;
+      --ink-soft: #d6c0ab;
+      --ink-muted: #9e8570;
+      --gold: #ffe08a;
+      --pine: #76c886;
+      --crimson: #ff475e;
+      --ice: #f2dcc2;
+      --mono: ui-monospace, "SF Mono", "Cascadia Mono", "Menlo", "Consolas", "Liberation Mono", monospace;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: radial-gradient(ellipse 90% 55% at 50% 0%, #2b1912 0%, var(--bg) 62%);
+      color: var(--ink);
+      font-family: var(--mono);
+      font-size: 13.5px;
+      line-height: 1.5;
+    }
+
+    .wrap {
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 24px 16px 64px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    header.studio-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 16px;
+      border-bottom: 1px dashed var(--border);
+    }
+
+    .studio-head h1 {
+      margin: 0 0 4px;
+      font-size: clamp(18px, 3vw, 23px);
+      color: var(--gold);
+    }
+
+    .studio-head p {
+      margin: 0;
+      color: var(--ink-soft);
+      font-size: 12.5px;
+      max-width: 60ch;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .card-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      border-bottom: 1px dashed rgba(155, 195, 230, 0.18);
+      padding-bottom: 8px;
+    }
+
+    .card-title h2 {
+      margin: 0;
+      font-size: 15px;
+      color: var(--ink);
+    }
+
+    .card-title span.tag {
+      font-size: 11px;
+      color: var(--ink-muted);
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 12px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .field label {
+      font-size: 11.5px;
+      color: var(--ink-soft);
+    }
+
+    input[type="text"],
+    input[type="url"],
+    input[type="password"],
+    textarea,
+    select {
+      width: 100%;
+      font: inherit;
+      font-size: 13px;
+      color: var(--ink);
+      background: #140c09;
+      border: 1px solid rgba(242, 198, 134, 0.28);
+      border-radius: 6px;
+      padding: 8px 10px;
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 78px;
+      line-height: 1.5;
+    }
+
+    input:focus,
+    textarea:focus,
+    select:focus {
+      outline: none;
+      border-color: var(--gold);
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    button, .file-btn {
+      font: inherit;
+      font-size: 12.5px;
+      color: var(--ink);
+      background: var(--surface-2);
+      border: 1px solid rgba(242, 198, 134, 0.32);
+      border-radius: 7px;
+      padding: 7px 12px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      text-decoration: none;
+      transition: border-color 0.2s ease, color 0.2s ease, background-color 0.2s ease;
+    }
+
+    button:hover,
+    button:focus-visible,
+    .file-btn:hover {
+      border-color: var(--gold);
+      color: var(--gold);
+      outline: none;
+    }
+
+    button.primary {
+      background: var(--gold);
+      border-color: var(--gold);
+      color: #0b1017;
+      font-weight: 700;
+    }
+
+    button.primary:hover,
+    button.primary:focus-visible {
+      background: #fff0b3;
+      color: #0b1017;
+    }
+
+    button.danger {
+      color: var(--crimson);
+      border-color: rgba(255, 107, 122, 0.35);
+    }
+
+    button.danger:hover {
+      border-color: var(--crimson);
+      background: rgba(255, 107, 122, 0.12);
+    }
+
+    button.small {
+      font-size: 11.5px;
+      padding: 4px 8px;
+    }
+
+    button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    /* Ornament card */
+    .ornaments-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .orn-card {
+      background: #170e0b;
+      border: 1px solid rgba(242, 198, 134, 0.24);
+      border-radius: 9px;
+      padding: 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .orn-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .orn-index {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 600;
+      font-size: 13px;
+    }
+
+    .symbol-preview {
+      font-size: 19px;
+      line-height: 1;
+    }
+
+    .picker-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+
+    .pick-btn {
+      padding: 3px 8px;
+      font-size: 13px;
+      min-width: 30px;
+      justify-content: center;
+      background: #070b11;
+    }
+
+    .pick-btn.is-active {
+      border-color: var(--gold);
+      background: rgba(255, 228, 132, 0.14);
+      color: var(--gold);
+    }
+
+    .color-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      display: inline-block;
+      border: 1px solid rgba(255,255,255,0.28);
+    }
+
+    /* Photo drop zone */
+    .photo-box {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+      padding: 10px;
+      border: 1px dashed rgba(155, 195, 230, 0.34);
+      border-radius: 8px;
+      background: rgba(7, 11, 17, 0.6);
+      transition: border-color 0.2s ease, background-color 0.2s ease;
+    }
+
+    .photo-box.is-dragover {
+      border-color: var(--gold);
+      background: rgba(255, 228, 132, 0.08);
+    }
+
+    .photo-thumb {
+      width: 84px;
+      height: 64px;
+      object-fit: cover;
+      border-radius: 5px;
+      border: 1px solid rgba(155, 195, 230, 0.3);
+      background: #04070b;
+    }
+
+    .photo-meta {
+      flex: 1;
+      min-width: 190px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 11.5px;
+      color: var(--ink-soft);
+    }
+
+    /* Privacy mode radios */
+    .mode-options {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 10px;
+    }
+
+    .mode-card {
+      border: 1px solid rgba(155, 195, 230, 0.26);
+      border-radius: 8px;
+      padding: 11px 12px;
+      background: #091019;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .mode-card.is-selected {
+      border-color: var(--gold);
+      background: rgba(255, 228, 132, 0.06);
+    }
+
+    .mode-card input {
+      accent-color: var(--gold);
+      margin-right: 6px;
+    }
+
+    .mode-card strong {
+      font-size: 12.5px;
+      color: var(--ink);
+    }
+
+    .mode-card small {
+      color: var(--ink-muted);
+      font-size: 11.5px;
+    }
+
+    .url-preview {
+      background: #060a10;
+      border: 1px solid rgba(110, 196, 148, 0.38);
+      border-radius: 7px;
+      padding: 10px 12px;
+      font-size: 12px;
+      color: var(--pine);
+      word-break: break-all;
+    }
+
+    .note {
+      font-size: 12px;
+      color: var(--ink-soft);
+      background: rgba(139, 228, 255, 0.06);
+      border-left: 3px solid var(--ice);
+      padding: 8px 12px;
+      border-radius: 0 6px 6px 0;
+    }
+
+    .status-line {
+      font-size: 12px;
+      color: var(--gold);
+      min-height: 1.3em;
+    }
+
+    .status-line.is-error {
+      color: var(--crimson);
+    }
+
+    .status-line.is-ok {
+      color: var(--pine);
+    }
+
+    input[type="file"].sr-file {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0 0 0 0);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="studio-head">
+      <div>
+        <h1>╭── [ ✦ ] Editor Privat de l'Arbre ASCII ──╮</h1>
+        <p>
+          Prepara els textos i les fotos aquí (tot es queda al teu navegador). Quan descarreguis
+          <code>vault.enc.json</code>, ja sortirà xifrat amb <strong>AES-256-GCM</strong> perquè puguis
+          pujar-lo a GitHub Pages sense exposar res.
+        </p>
+      </div>
+      <div class="btn-row">
+        <a href="./index.html">[ ↩ Veure arbre demo ]</a>
+        <button id="resetDraftBtn" type="button" class="danger small">[ Netejar esborrany ]</button>
+      </div>
+    </header>
+
+    <!-- Load existing vault -->
+    <section class="card">
+      <div class="card-title">
+        <h2>1. Carregar un <code>vault.enc.json</code> existent (opcional)</h2>
+        <span class="tag">per editar més endavant</span>
+      </div>
+      <div class="grid-2">
+        <div class="field">
+          <label for="loadKeyInput">Clau secreta de l'enllaç (si usa mode link/both)</label>
+          <input id="loadKeyInput" type="password" placeholder="Enganxa la part després de #k=">
+        </div>
+        <div class="field">
+          <label for="loadPassInput">Frase secreta (si usa mode passphrase/both)</label>
+          <input id="loadPassInput" type="password" placeholder="Escriu la frase secreta">
+        </div>
+      </div>
+      <div class="btn-row">
+        <label class="file-btn" for="loadVaultFile">
+          [ ↑ Carrega vault.enc.json existent ]
+          <input id="loadVaultFile" class="sr-file" type="file" accept=".json,application/json">
+        </label>
+        <span id="loadStatus" class="status-line"></span>
+      </div>
+    </section>
+
+    <!-- General settings -->
+    <section class="card">
+      <div class="card-title">
+        <h2>2. Dedicatòria i bola de neu</h2>
+        <span id="autosaveTag" class="tag">Esborrany guardat localment</span>
+      </div>
+      <div class="grid-2">
+        <div class="field">
+          <label for="titleInput">Títol que surt sobre l'arbre</label>
+          <input id="titleInput" type="text" maxlength="80" placeholder="Bon Nadal, amor ✦">
+        </div>
+        <div class="field">
+          <label for="snowPromptInput">Frase inicial mentre empeny la bola de neu</label>
+          <input id="snowPromptInput" type="text" maxlength="100" placeholder="Empeny la bola de neu poc a poc...">
+        </div>
+      </div>
+    </section>
+
+    <!-- Star editor -->
+    <section class="card">
+      <div class="card-title">
+        <h2>3. L'estrella del cim (missatge especial)</h2>
+        <span class="tag" style="color: var(--gold);">✦ sempre visible a dalt de tot</span>
+      </div>
+      <div class="field">
+        <label for="starTitleInput">Títol de l'estrella</label>
+        <input id="starTitleInput" type="text" maxlength="80">
+      </div>
+      <div class="field">
+        <label for="starTextInput">Missatge de l'estrella</label>
+        <textarea id="starTextInput" rows="4"></textarea>
+      </div>
+      <div id="starPhotoHost"></div>
+    </section>
+
+    <!-- Ornaments editor -->
+    <section class="card">
+      <div class="card-title">
+        <h2>4. Boles de l'arbre (<span id="ornCount">0</span> / 16)</h2>
+        <button id="addOrnBtn" type="button">[ + Afegir bola ]</button>
+      </div>
+      <div id="ornamentsList" class="ornaments-list"></div>
+    </section>
+
+    <!-- Privacy & Encryption -->
+    <section class="card">
+      <div class="card-title">
+        <h2>5. Privadesa i Xifratge (AES-256-GCM)</h2>
+        <span class="tag">zero servidors · zero fotos en clar</span>
+      </div>
+
+      <div class="mode-options" id="modeOptions">
+        <label class="mode-card" data-mode="link">
+          <strong><input type="radio" name="encMode" value="link">Enllaç secret (recomanat)</strong>
+          <small>Clau aleatòria de 256 bits dins <code>#k=...</code>. El navegador no l'envia mai al servidor.</small>
+        </label>
+        <label class="mode-card" data-mode="passphrase">
+          <strong><input type="radio" name="encMode" value="passphrase">Frase secreta</strong>
+          <small>PBKDF2 (600.000 iteracions) amb una paraula o frase vostre + pista opcional.</small>
+        </label>
+        <label class="mode-card" data-mode="both">
+          <strong><input type="radio" name="encMode" value="both">Tots dos (màxima privadesa)</strong>
+          <small>Cal tant l'enllaç privat amb <code>#k=...</code> com la frase secreta.</small>
+        </label>
+      </div>
+
+      <div id="keyPanel" class="field">
+        <label for="secretKeyInput">Clau secreta de l'enllaç (#k=...)</label>
+        <div class="btn-row" style="flex-wrap: nowrap;">
+          <input id="secretKeyInput" type="text" readonly>
+          <button id="regenKeyBtn" type="button" class="small" style="white-space: nowrap;">[ ↻ Nova clau ]</button>
+        </div>
+      </div>
+
+      <div id="passPanel" class="grid-2 hidden">
+        <div class="field">
+          <label for="passphraseInput">Frase secreta</label>
+          <input id="passphraseInput" type="password" placeholder="Ex: cafe-amb-gel-del-14-maig">
+        </div>
+        <div class="field">
+          <label for="hintInput">Pista pública (opcional, surt a la pantalla de bloqueig)</label>
+          <input id="hintInput" type="text" maxlength="100" placeholder="Ex: On vam fer el primer cafè">
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="baseUrlInput">URL base quan ho pengis (opcional, per muntar l'enllaç complet)</label>
+        <input id="baseUrlInput" type="url" placeholder="https://truitaderiu.github.io/Maco/">
+      </div>
+
+      <div class="field">
+        <label>Enllaç privat per enviar-li (guarda'l bé!)</label>
+        <div id="urlPreview" class="url-preview"></div>
+        <div class="btn-row">
+          <button id="copyUrlBtn" type="button">[ ⧉ Copiar enllaç privat ]</button>
+          <span id="copyStatus" class="status-line"></span>
+        </div>
+      </div>
+
+      <div class="note">
+        Les fotos es redimensionen automàticament al navegador (màx. 960 px) i es comprimeixen en WebP/JPEG
+        abans de xifrar-se, perquè <code>vault.enc.json</code> carregui ràpid al mòbil.
+      </div>
+    </section>
+
+    <!-- Actions -->
+    <section class="card">
+      <div class="card-title">
+        <h2>6. Previsualitzar i exportar</h2>
+        <span class="tag" id="sizeEstimateTag">Mida aproximada: —</span>
+      </div>
+      <div class="btn-row">
+        <button id="previewBtn" type="button" class="primary">[ ▶ Previsualitza ara ]</button>
+        <button id="downloadVaultBtn" type="button">[ ↓ Descarrega vault.enc.json ]</button>
+        <button id="downloadSingleBtn" type="button">[ ↓ Descarrega regal-unic.html ]</button>
+      </div>
+      <div id="actionStatus" class="status-line" role="status"></div>
+    </section>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const DRAFT_KEY = 'maco_editor_draft_v1';
+      const SYMBOLS = ['●', '♥', '✦', '❄', '✿', '◆', '★', '♪'];
+      const BAUBLE_RED_HEX = '#ff475e';
+
+      function uid() {
+        return 'orn-' + Math.random().toString(36).slice(2, 8) + Date.now().toString(36).slice(-4);
+      }
+
+      function defaultDraft() {
+        return {
+          title: 'Bon Nadal, amor ✦',
+          snowPrompt: 'Empeny la bola de neu fins que sigui gegant...',
+          star: {
+            title: 'L\'estrella del nostre arbre',
+            text: 'Escriu aquí la dedicatòria final, un desig o un val especial per ella.',
+            photo: '',
+            displayMode: 'photo',
+          },
+          ornaments: [
+            {
+              id: uid(),
+              title: 'El primer record',
+              symbol: '●',
+              color: 'crimson',
+              text: 'Escriu aquí alguna cosa maca que només entengueu vosaltres dos.',
+              photo: '',
+              displayMode: 'photo',
+            },
+            {
+              id: uid(),
+              title: 'Una foto especial',
+              symbol: '●',
+              color: 'crimson',
+              text: 'Afegeix una foto vostra! Després la podrà veure original o transformada en art ASCII a color.',
+              photo: '',
+              displayMode: 'photo',
+            },
+            {
+              id: uid(),
+              title: 'Un val gratis',
+              symbol: '●',
+              color: 'crimson',
+              text: 'Val per un sopar casolà, manta i pel·lícula triada per tu.',
+              photo: '',
+              displayMode: 'photo',
+            },
+          ],
+          encMode: 'link',
+          secretKey: window.MacoCrypto.generateRandomKey(),
+          passphrase: '',
+          hint: '',
+          baseUrl: '',
+        };
+      }
+
+      let state = loadDraft();
+
+      function loadDraft() {
+        try {
+          const raw = localStorage.getItem(DRAFT_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && typeof parsed === 'object' && Array.isArray(parsed.ornaments)) {
+              if (!parsed.secretKey) parsed.secretKey = window.MacoCrypto.generateRandomKey();
+              return parsed;
+            }
+          }
+        } catch (_err) {}
+        return defaultDraft();
+      }
+
+      // DOM elements
+      const titleInput = document.getElementById('titleInput');
+      const snowPromptInput = document.getElementById('snowPromptInput');
+      const starTitleInput = document.getElementById('starTitleInput');
+      const starTextInput = document.getElementById('starTextInput');
+      const starPhotoHost = document.getElementById('starPhotoHost');
+      const ornamentsList = document.getElementById('ornamentsList');
+      const ornCount = document.getElementById('ornCount');
+      const addOrnBtn = document.getElementById('addOrnBtn');
+
+      const modeOptions = document.getElementById('modeOptions');
+      const keyPanel = document.getElementById('keyPanel');
+      const secretKeyInput = document.getElementById('secretKeyInput');
+      const regenKeyBtn = document.getElementById('regenKeyBtn');
+      const passPanel = document.getElementById('passPanel');
+      const passphraseInput = document.getElementById('passphraseInput');
+      const hintInput = document.getElementById('hintInput');
+      const baseUrlInput = document.getElementById('baseUrlInput');
+      const urlPreview = document.getElementById('urlPreview');
+      const copyUrlBtn = document.getElementById('copyUrlBtn');
+      const copyStatus = document.getElementById('copyStatus');
+
+      const autosaveTag = document.getElementById('autosaveTag');
+      const sizeEstimateTag = document.getElementById('sizeEstimateTag');
+      const actionStatus = document.getElementById('actionStatus');
+      const resetDraftBtn = document.getElementById('resetDraftBtn');
+
+      const previewBtn = document.getElementById('previewBtn');
+      const downloadVaultBtn = document.getElementById('downloadVaultBtn');
+      const downloadSingleBtn = document.getElementById('downloadSingleBtn');
+
+      const loadKeyInput = document.getElementById('loadKeyInput');
+      const loadPassInput = document.getElementById('loadPassInput');
+      const loadVaultFile = document.getElementById('loadVaultFile');
+      const loadStatus = document.getElementById('loadStatus');
+
+      let saveTimer = null;
+      function saveDraftSoon() {
+        updateSizeEstimate();
+        clearTimeout(saveTimer);
+        saveTimer = setTimeout(() => {
+          try {
+            // Do not persist passphrase in localStorage for hygiene
+            const copy = { ...state, passphrase: '' };
+            localStorage.setItem(DRAFT_KEY, JSON.stringify(copy));
+            autosaveTag.textContent = 'Esborrany guardat localment ✓';
+          } catch (_err) {
+            autosaveTag.textContent = 'Alerta: esborrany massa gran per localStorage (exporta aviat)';
+          }
+        }, 250);
+      }
+
+      function updateSizeEstimate() {
+        const approxBytes = JSON.stringify({
+          title: state.title,
+          snowPrompt: state.snowPrompt,
+          star: state.star,
+          ornaments: state.ornaments,
+        }).length * 1.35;
+        if (approxBytes < 1024 * 1024) {
+          sizeEstimateTag.textContent = `Mida aproximada xifrada: ${Math.max(1, Math.round(approxBytes / 1024))} KB`;
+        } else {
+          sizeEstimateTag.textContent = `Mida aproximada xifrada: ${(approxBytes / (1024 * 1024)).toFixed(2)} MB`;
+        }
+      }
+
+      function setStatus(msg, kind) {
+        actionStatus.textContent = msg;
+        actionStatus.className = 'status-line' + (kind ? ` is-${kind}` : '');
+      }
+
+      // ============================================================
+      // Client-side image resize & compress
+      // ============================================================
+      function compressImageFile(file) {
+        return new Promise((resolve, reject) => {
+          if (!file || !file.type.startsWith('image/')) {
+            reject(new Error('El fitxer seleccionat no és una imatge.'));
+            return;
+          }
+          const reader = new FileReader();
+          reader.onerror = () => reject(new Error('No s\'ha pogut llegir la imatge.'));
+          reader.onload = () => {
+            const img = new Image();
+            img.onerror = () => reject(new Error('Format d\'imatge no compatible al navegador.'));
+            img.onload = () => {
+              const maxDim = 960;
+              let w = img.naturalWidth;
+              let h = img.naturalHeight;
+              if (w > maxDim || h > maxDim) {
+                if (w >= h) {
+                  h = Math.round((h * maxDim) / w);
+                  w = maxDim;
+                } else {
+                  w = Math.round((w * maxDim) / h);
+                  h = maxDim;
+                }
+              }
+              const c = document.createElement('canvas');
+              c.width = w;
+              c.height = h;
+              const g = c.getContext('2d');
+              g.fillStyle = '#080c12';
+              g.fillRect(0, 0, w, h);
+              g.drawImage(img, 0, 0, w, h);
+
+              let dataUrl = '';
+              try {
+                dataUrl = c.toDataURL('image/webp', 0.80);
+                if (!dataUrl.startsWith('data:image/webp')) {
+                  dataUrl = c.toDataURL('image/jpeg', 0.82);
+                }
+              } catch (_err) {
+                dataUrl = c.toDataURL('image/jpeg', 0.82);
+              }
+              resolve(dataUrl);
+            };
+            img.src = reader.result;
+          };
+          reader.readAsDataURL(file);
+        });
+      }
+
+      function createPhotoBox(targetObj, idPrefix) {
+        const box = document.createElement('div');
+        box.className = 'photo-box';
+
+        const inputId = `${idPrefix}-file`;
+        const fileInput = document.createElement('input');
+        fileInput.type = 'file';
+        fileInput.accept = 'image/*';
+        fileInput.id = inputId;
+        fileInput.className = 'sr-file';
+
+        if (targetObj.photo) {
+          const thumb = document.createElement('img');
+          thumb.src = targetObj.photo;
+          thumb.alt = 'Vista prèvia';
+          thumb.className = 'photo-thumb';
+          box.appendChild(thumb);
+        }
+
+        const meta = document.createElement('div');
+        meta.className = 'photo-meta';
+        const kb = targetObj.photo ? Math.round((targetObj.photo.length * 0.75) / 1024) : 0;
+        const info = document.createElement('div');
+        info.textContent = targetObj.photo
+          ? `Foto adjunta (~${kb} KB comprimida · es xifrarà dins el vault)`
+          : 'Arrossega una foto aquí o tria-la (opcional)';
+        meta.appendChild(info);
+
+        const controls = document.createElement('div');
+        controls.className = 'btn-row';
+
+        const labelBtn = document.createElement('label');
+        labelBtn.htmlFor = inputId;
+        labelBtn.className = 'file-btn small';
+        labelBtn.textContent = targetObj.photo ? '[ ↻ Canviar foto ]' : '[ + Afegir foto ]';
+        controls.appendChild(labelBtn);
+        controls.appendChild(fileInput);
+
+        if (targetObj.photo) {
+          const modeSel = document.createElement('select');
+          modeSel.style.width = 'auto';
+          modeSel.style.padding = '4px 8px';
+          modeSel.style.fontSize = '11.5px';
+          modeSel.innerHTML =
+            '<option value="photo">Obrir en Polaroid</option>' +
+            '<option value="ascii">Obrir en ASCII color</option>';
+          modeSel.value = targetObj.displayMode === 'ascii' ? 'ascii' : 'photo';
+          modeSel.addEventListener('change', () => {
+            targetObj.displayMode = modeSel.value;
+            saveDraftSoon();
+          });
+          controls.appendChild(modeSel);
+
+          const delBtn = document.createElement('button');
+          delBtn.type = 'button';
+          delBtn.className = 'danger small';
+          delBtn.textContent = '[ Treure foto ]';
+          delBtn.addEventListener('click', () => {
+            targetObj.photo = '';
+            renderAll();
+            saveDraftSoon();
+          });
+          controls.appendChild(delBtn);
+        }
+
+        meta.appendChild(controls);
+        box.appendChild(meta);
+
+        async function handleFile(file) {
+          try {
+            info.textContent = 'Processant i comprimint foto...';
+            targetObj.photo = await compressImageFile(file);
+            renderAll();
+            saveDraftSoon();
+          } catch (err) {
+            info.textContent = err?.message || 'Error processant la foto.';
+          }
+        }
+
+        fileInput.addEventListener('change', () => {
+          const file = fileInput.files?.[0];
+          if (file) handleFile(file);
+        });
+
+        box.addEventListener('dragover', (e) => {
+          e.preventDefault();
+          box.classList.add('is-dragover');
+        });
+        box.addEventListener('dragleave', () => box.classList.remove('is-dragover'));
+        box.addEventListener('drop', (e) => {
+          e.preventDefault();
+          box.classList.remove('is-dragover');
+          const file = e.dataTransfer?.files?.[0];
+          if (file) handleFile(file);
+        });
+
+        return box;
+      }
+
+      // ============================================================
+      // Rendering form UI
+      // ============================================================
+      function renderPrivacy() {
+        const mode = state.encMode || 'link';
+        modeOptions.querySelectorAll('.mode-card').forEach((card) => {
+          const radio = card.querySelector('input[type="radio"]');
+          const active = card.dataset.mode === mode;
+          card.classList.toggle('is-selected', active);
+          radio.checked = active;
+        });
+
+        keyPanel.classList.toggle('hidden', mode === 'passphrase');
+        passPanel.classList.toggle('hidden', mode === 'link');
+        secretKeyInput.value = state.secretKey || '';
+        passphraseInput.value = state.passphrase || '';
+        hintInput.value = state.hint || '';
+        baseUrlInput.value = state.baseUrl || '';
+
+        const includeKey = mode === 'link' || mode === 'both';
+        urlPreview.textContent = window.MacoCrypto.buildPrivateUrl(
+          state.baseUrl,
+          includeKey ? state.secretKey : ''
+        );
+      }
+
+      function renderOrnaments() {
+        ornCount.textContent = String(state.ornaments.length);
+        addOrnBtn.disabled = state.ornaments.length >= 16;
+        ornamentsList.innerHTML = '';
+
+        state.ornaments.forEach((orn, idx) => {
+          const card = document.createElement('div');
+          card.className = 'orn-card';
+
+          // Header
+          const head = document.createElement('div');
+          head.className = 'orn-head';
+
+          const left = document.createElement('div');
+          left.className = 'orn-index';
+          const symPreview = document.createElement('span');
+          symPreview.className = 'symbol-preview';
+          symPreview.style.color = BAUBLE_RED_HEX;
+          symPreview.textContent = orn.symbol || '●';
+          const idxLabel = document.createElement('span');
+          idxLabel.textContent = `Bola #${idx + 1}`;
+          left.appendChild(symPreview);
+          left.appendChild(idxLabel);
+
+          const actions = document.createElement('div');
+          actions.className = 'btn-row';
+          const upBtn = document.createElement('button');
+          upBtn.type = 'button';
+          upBtn.className = 'small';
+          upBtn.textContent = '↑';
+          upBtn.title = 'Pujar';
+          upBtn.disabled = idx === 0;
+          upBtn.addEventListener('click', () => {
+            [state.ornaments[idx - 1], state.ornaments[idx]] = [state.ornaments[idx], state.ornaments[idx - 1]];
+            renderOrnaments();
+            saveDraftSoon();
+          });
+
+          const downBtn = document.createElement('button');
+          downBtn.type = 'button';
+          downBtn.className = 'small';
+          downBtn.textContent = '↓';
+          downBtn.title = 'Baixar';
+          downBtn.disabled = idx === state.ornaments.length - 1;
+          downBtn.addEventListener('click', () => {
+            [state.ornaments[idx + 1], state.ornaments[idx]] = [state.ornaments[idx], state.ornaments[idx + 1]];
+            renderOrnaments();
+            saveDraftSoon();
+          });
+
+          const delBtn = document.createElement('button');
+          delBtn.type = 'button';
+          delBtn.className = 'danger small';
+          delBtn.textContent = '[ ✕ ]';
+          delBtn.title = 'Eliminar bola';
+          delBtn.disabled = state.ornaments.length <= 1;
+          delBtn.addEventListener('click', () => {
+            state.ornaments.splice(idx, 1);
+            renderOrnaments();
+            saveDraftSoon();
+          });
+
+          actions.append(upBtn, downBtn, delBtn);
+          head.append(left, actions);
+          card.appendChild(head);
+
+          // Title + Pickers
+          const titleField = document.createElement('div');
+          titleField.className = 'field';
+          const titleLbl = document.createElement('label');
+          titleLbl.textContent = 'Títol curt (es veu al passar per sobre)';
+          const titleIn = document.createElement('input');
+          titleIn.type = 'text';
+          titleIn.maxLength = 60;
+          titleIn.value = orn.title || '';
+          titleIn.placeholder = `Record ${idx + 1}`;
+          titleIn.addEventListener('input', () => {
+            orn.title = titleIn.value;
+            saveDraftSoon();
+          });
+          titleField.append(titleLbl, titleIn);
+          card.appendChild(titleField);
+
+          const pickRow = document.createElement('div');
+          pickRow.className = 'grid-2';
+
+          // Symbol picker + red bauble indicator
+          const symField = document.createElement('div');
+          symField.className = 'field';
+          const symLbl = document.createElement('label');
+          symLbl.textContent = 'Símbol';
+          const symStrip = document.createElement('div');
+          symStrip.className = 'picker-strip';
+          SYMBOLS.forEach((sym) => {
+            const b = document.createElement('button');
+            b.type = 'button';
+            b.className = 'pick-btn' + (orn.symbol === sym ? ' is-active' : '');
+            b.style.color = BAUBLE_RED_HEX;
+            b.textContent = sym;
+            b.addEventListener('click', () => {
+              orn.symbol = sym;
+              renderOrnaments();
+              saveDraftSoon();
+            });
+            symStrip.appendChild(b);
+          });
+          symField.append(symLbl, symStrip);
+
+          const colField = document.createElement('div');
+          colField.className = 'field';
+          const colLbl = document.createElement('label');
+          colLbl.textContent = 'Color a l\'arbre';
+          const redBadge = document.createElement('div');
+          redBadge.style.cssText = 'display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:#ff8b99;padding:6px 10px;background:#070b11;border:1px solid rgba(255,71,94,0.38);border-radius:6px;width:fit-content;';
+          redBadge.textContent = '● Bola vermella';
+          colField.append(colLbl, redBadge);
+
+          pickRow.append(symField, colField);
+          card.appendChild(pickRow);
+
+          // Textarea
+          const msgField = document.createElement('div');
+          msgField.className = 'field';
+          const msgLbl = document.createElement('label');
+          msgLbl.textContent = 'Text del record';
+          const msgIn = document.createElement('textarea');
+          msgIn.value = orn.text || '';
+          msgIn.placeholder = 'Escriu aquí el missatge maco...';
+          msgIn.addEventListener('input', () => {
+            orn.text = msgIn.value;
+            saveDraftSoon();
+          });
+          msgField.append(msgLbl, msgIn);
+          card.appendChild(msgField);
+
+          // Photo upload box
+          card.appendChild(createPhotoBox(orn, `orn-${idx}`));
+
+          ornamentsList.appendChild(card);
+        });
+      }
+
+      function renderAll() {
+        titleInput.value = state.title || '';
+        snowPromptInput.value = state.snowPrompt || '';
+        starTitleInput.value = state.star?.title || '';
+        starTextInput.value = state.star?.text || '';
+        starPhotoHost.innerHTML = '';
+        starPhotoHost.appendChild(createPhotoBox(state.star, 'star'));
+        renderOrnaments();
+        renderPrivacy();
+        updateSizeEstimate();
+      }
+
+      // Wire static inputs
+      titleInput.addEventListener('input', () => { state.title = titleInput.value; saveDraftSoon(); });
+      snowPromptInput.addEventListener('input', () => { state.snowPrompt = snowPromptInput.value; saveDraftSoon(); });
+      starTitleInput.addEventListener('input', () => { state.star.title = starTitleInput.value; saveDraftSoon(); });
+      starTextInput.addEventListener('input', () => { state.star.text = starTextInput.value; saveDraftSoon(); });
+
+      addOrnBtn.addEventListener('click', () => {
+        if (state.ornaments.length >= 16) return;
+        const idx = state.ornaments.length;
+        state.ornaments.push({
+          id: uid(),
+          title: `Record ${idx + 1}`,
+          symbol: '●',
+          color: 'crimson',
+          text: '',
+          photo: '',
+          displayMode: 'photo',
+        });
+        renderOrnaments();
+        saveDraftSoon();
+      });
+
+      modeOptions.querySelectorAll('input[name="encMode"]').forEach((radio) => {
+        radio.addEventListener('change', () => {
+          state.encMode = radio.value;
+          renderPrivacy();
+          saveDraftSoon();
+        });
+      });
+
+      regenKeyBtn.addEventListener('click', () => {
+        state.secretKey = window.MacoCrypto.generateRandomKey();
+        renderPrivacy();
+        saveDraftSoon();
+        setStatus('Nova clau secreta generada. Recorda copiar el nou enllaç privat!', 'ok');
+      });
+
+      passphraseInput.addEventListener('input', () => { state.passphrase = passphraseInput.value; });
+      hintInput.addEventListener('input', () => { state.hint = hintInput.value; saveDraftSoon(); });
+      baseUrlInput.addEventListener('input', () => {
+        state.baseUrl = baseUrlInput.value;
+        renderPrivacy();
+        saveDraftSoon();
+      });
+
+      copyUrlBtn.addEventListener('click', async () => {
+        const text = urlPreview.textContent.trim();
+        try {
+          await navigator.clipboard.writeText(text);
+          copyStatus.textContent = '✓ Copiat!';
+          copyStatus.className = 'status-line is-ok';
+        } catch (_err) {
+          copyStatus.textContent = 'Copia l\'enllaç manualment del requadre.';
+          copyStatus.className = 'status-line';
+        }
+        setTimeout(() => { copyStatus.textContent = ''; }, 3000);
+      });
+
+      resetDraftBtn.addEventListener('click', () => {
+        if (!confirm('Segur que vols esborrar l\'esborrany local i tornar als exemples?')) return;
+        localStorage.removeItem(DRAFT_KEY);
+        state = defaultDraft();
+        renderAll();
+        setStatus('Esborrany reiniciat.', 'ok');
+      });
+
+      // ============================================================
+      // Encryption / Export / Preview
+      // ============================================================
+      function buildCleanPayload() {
+        return {
+          title: state.title.trim() || 'Bon Nadal ✦',
+          snowPrompt: state.snowPrompt.trim() || 'Empeny la bola de neu poc a poc...',
+          star: {
+            title: state.star.title.trim() || 'Estrella de Nadal',
+            text: state.star.text || '',
+            photo: state.star.photo || '',
+            displayMode: state.star.displayMode === 'ascii' ? 'ascii' : 'photo',
+          },
+          ornaments: state.ornaments.map((o, i) => ({
+            id: o.id || `orn-${i}`,
+            title: (o.title || '').trim() || `Record ${i + 1}`,
+            symbol: o.symbol || '●',
+            color: 'crimson',
+            text: o.text || '',
+            photo: o.photo || '',
+            displayMode: o.displayMode === 'ascii' ? 'ascii' : 'photo',
+          })),
+        };
+      }
+
+      async function createEncryptedVault() {
+        const mode = state.encMode || 'link';
+        if ((mode === 'passphrase' || mode === 'both') && !state.passphrase.trim()) {
+          throw new Error('Cal escriure una frase secreta abans de xifrar.');
+        }
+        if ((mode === 'link' || mode === 'both') && !state.secretKey.trim()) {
+          state.secretKey = window.MacoCrypto.generateRandomKey();
+          renderPrivacy();
+        }
+        const payload = buildCleanPayload();
+        return window.MacoCrypto.encryptVault(payload, {
+          mode,
+          key: state.secretKey,
+          passphrase: state.passphrase,
+          hint: state.hint,
+        });
+      }
+
+      function triggerDownload(filename, content, mimeType) {
+        const blob = new Blob([content], { type: mimeType });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 2000);
+      }
+
+      previewBtn.addEventListener('click', async () => {
+        previewBtn.disabled = true;
+        setStatus('Xifrant per previsualitzar...', '');
+        try {
+          const vault = await createEncryptedVault();
+          sessionStorage.setItem('maco_preview_vault', JSON.stringify(vault));
+          sessionStorage.setItem('maco_preview_key', (state.encMode === 'link' || state.encMode === 'both') ? state.secretKey : '');
+          const hash = (state.encMode === 'link' || state.encMode === 'both')
+            ? `#preview&k=${encodeURIComponent(state.secretKey)}`
+            : '#preview';
+          window.open(`./index.html${hash}`, '_blank');
+          setStatus('Previsualització oberta en una nova pestanya!', 'ok');
+        } catch (err) {
+          setStatus(err?.message || 'Error preparant la previsualització.', 'error');
+        } finally {
+          previewBtn.disabled = false;
+        }
+      });
+
+      downloadVaultBtn.addEventListener('click', async () => {
+        downloadVaultBtn.disabled = true;
+        setStatus('Xifrant amb AES-256-GCM...', '');
+        try {
+          const vault = await createEncryptedVault();
+          const json = JSON.stringify(vault, null, 2);
+          triggerDownload('vault.enc.json', json, 'application/json');
+          setStatus('vault.enc.json descarregat! Puja\'l al costat d\'index.html i crypto.js.', 'ok');
+        } catch (err) {
+          setStatus(err?.message || 'Error xifrant.', 'error');
+        } finally {
+          downloadVaultBtn.disabled = false;
+        }
+      });
+
+      downloadSingleBtn.addEventListener('click', async () => {
+        downloadSingleBtn.disabled = true;
+        setStatus('Empaquetant regal-unic.html xifrat...', '');
+        try {
+          const vault = await createEncryptedVault();
+          const [idxRes, cryptoRes] = await Promise.all([
+            fetch('./index.html', { cache: 'no-store' }),
+            fetch('./crypto.js', { cache: 'no-store' }),
+          ]);
+          if (!idxRes.ok || !cryptoRes.ok) {
+            throw new Error('Per empaquetar un sol HTML, obre editor.html via servidor local (p. ex. python3 -m http.server).');
+          }
+          let html = await idxRes.text();
+          const cryptoSrc = (await cryptoRes.text()).replace(/<\/script/gi, '<\\/script');
+          const safeVaultJson = JSON.stringify(vault).replace(/</g, '\\u003c');
+
+          html = html.replace(
+            '<script src="./crypto.js"><\/script>',
+            `<script>\n${cryptoSrc}\n<\/script>`
+          );
+          html = html.replace(
+            '</body>',
+            `<script id="embedded-vault" type="application/json">${safeVaultJson}<\/script>\n</body>`
+          );
+
+          triggerDownload('regal-unic.html', html, 'text/html;charset=utf-8');
+          setStatus('regal-unic.html descarregat (ja conté el vault xifrat!).', 'ok');
+        } catch (err) {
+          setStatus(err?.message || 'No s\'ha pogut crear regal-unic.html.', 'error');
+        } finally {
+          downloadSingleBtn.disabled = false;
+        }
+      });
+
+      // Load existing encrypted vault back into editor
+      loadVaultFile.addEventListener('change', async () => {
+        const file = loadVaultFile.files?.[0];
+        if (!file) return;
+        loadStatus.textContent = 'Desxifrant...';
+        loadStatus.className = 'status-line';
+        try {
+          const text = await file.text();
+          const vault = JSON.parse(text);
+          const decrypted = await window.MacoCrypto.decryptVault(vault, {
+            key: loadKeyInput.value.trim(),
+            passphrase: loadPassInput.value,
+          });
+          state.title = decrypted.title || '';
+          state.snowPrompt = decrypted.snowPrompt || '';
+          state.star = {
+            title: decrypted.star?.title || 'Estrella de Nadal',
+            text: decrypted.star?.text || '',
+            photo: decrypted.star?.photo || '',
+            displayMode: decrypted.star?.displayMode || 'photo',
+          };
+          state.ornaments = Array.isArray(decrypted.ornaments) && decrypted.ornaments.length
+            ? decrypted.ornaments.map((o) => ({
+                id: o.id || uid(),
+                title: o.title || '',
+                symbol: o.symbol || '●',
+                color: 'crimson',
+                text: o.text || '',
+                photo: o.photo || '',
+                displayMode: o.displayMode || 'photo',
+              }))
+            : defaultDraft().ornaments;
+          state.encMode = vault.mode || 'link';
+          state.hint = vault.hint || '';
+          if (loadKeyInput.value.trim()) state.secretKey = loadKeyInput.value.trim();
+          if (loadPassInput.value) state.passphrase = loadPassInput.value;
+
+          renderAll();
+          saveDraftSoon();
+          loadStatus.textContent = '✓ Vault carregat correctament!';
+          loadStatus.className = 'status-line is-ok';
+        } catch (err) {
+          loadStatus.textContent = err?.message || 'Error desxifrant el fitxer.';
+          loadStatus.className = 'status-line is-error';
+        } finally {
+          loadVaultFile.value = '';
+        }
+      });
+
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
