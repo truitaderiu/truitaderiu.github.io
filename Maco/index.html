@@ -795,10 +795,13 @@
         dialog.close();
       }
 
+      let dialogOpenedAt = 0;
+
       function wireDialogBehaviors(dialog) {
         if (!('closedBy' in HTMLDialogElement.prototype)) {
           dialog.addEventListener('click', (event) => {
             if (event.target !== dialog) return;
+            if (performance.now() - dialogOpenedAt < 250) return;
             const rect = dialog.getBoundingClientRect();
             const isDialogContent = (
               rect.top <= event.clientY &&
@@ -812,6 +815,7 @@
         }
         dialog.addEventListener('cancel', (event) => {
           event.preventDefault();
+          if (performance.now() - dialogOpenedAt < 250) return;
           closeTopLayer(dialog);
         });
       }
@@ -3089,9 +3093,9 @@
         lastPointerX = e.clientX;
         lastPointerY = e.clientY;
         pointerMovedDist = 0;
-        canvas.setPointerCapture?.(e.pointerId);
 
         if (act === 'snowball') {
+          canvas.setPointerCapture?.(e.pointerId);
           canvas.classList.add('is-dragging');
           isHoldingPush = true;
           impulseSnowball(0.16);
@@ -3127,20 +3131,22 @@
         }
       });
 
-      function endPointer(e) {
+      function endPointer() {
         if (!isDragging) return;
         isDragging = false;
         isHoldingPush = false;
         canvas.classList.remove('is-dragging');
-        if (act === 'tree' && pointerMovedDist < 14) {
-          const hit = findHotspotAt(e.clientX, e.clientY);
-          if (hit) {
-            openMemoryByIndex(hit.indexInList);
-          }
-        }
       }
       canvas.addEventListener('pointerup', endPointer);
       canvas.addEventListener('pointercancel', endPointer);
+      // Open baubles on click (not pointerup!) so mobile synthetic click never hits the dialog backdrop
+      canvas.addEventListener('click', (e) => {
+        if (act !== 'tree' || pointerMovedDist >= 18) return;
+        const hit = findHotspotAt(e.clientX, e.clientY);
+        if (hit) {
+          openMemoryByIndex(hit.indexInList);
+        }
+      });
       canvas.addEventListener('pointerleave', () => {
         hoveredHotspotId = null;
         ornamentTooltip.hidden = true;
@@ -3271,7 +3277,13 @@
         memorySymbol.textContent = item.symbol;
         memorySymbol.style.color = item.colorHex;
         memoryTitle.textContent = item.title;
-        memoryText.textContent = item.text || '';
+        if (!item.text && !item.photo && isDemoMode) {
+          memoryText.textContent = '(Sense text en mode demo — afegeix textos o fotos a editor.html)';
+          memoryText.style.color = 'var(--ink-muted)';
+        } else {
+          memoryText.textContent = item.text || '';
+          memoryText.style.color = '';
+        }
 
         if (item.photo) {
           currentPhotoSrc = item.photo;
@@ -3285,7 +3297,10 @@
           memoryPhotoImg.removeAttribute('src');
         }
 
-        if (!memoryDialog.open) memoryDialog.showModal();
+        if (!memoryDialog.open) {
+          dialogOpenedAt = performance.now();
+          memoryDialog.showModal();
+        }
       }
 
       toggleAsciiBtn.addEventListener('click', () => {
