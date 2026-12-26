@@ -447,7 +447,7 @@
       <div class="grid-2">
         <div class="field">
           <label for="titleInput">Títol que surt sobre l'arbre</label>
-          <input id="titleInput" type="text" maxlength="80" placeholder="Bon Nadal, amor ✦">
+          <input id="titleInput" type="text" maxlength="80" placeholder="Bon Nadal ✦">
         </div>
         <div class="field">
           <label for="snowPromptInput">Frase inicial mentre empeny la bola de neu</label>
@@ -572,42 +572,18 @@
 
       function defaultDraft() {
         return {
-          title: 'Bon Nadal, amor ✦',
-          snowPrompt: 'Empeny la bola de neu fins que sigui gegant...',
+          title: 'Arbre de Nadal ✦',
+          snowPrompt: 'Empeny la bola de neu cap a la caseta...',
           star: {
-            title: 'L\'estrella del nostre arbre',
-            text: 'Escriu aquí la dedicatòria final, un desig o un val especial per ella.',
+            title: 'Estrella',
+            text: '',
             photo: '',
             displayMode: 'photo',
           },
           ornaments: [
-            {
-              id: uid(),
-              title: 'El primer record',
-              symbol: '●',
-              color: 'crimson',
-              text: 'Escriu aquí alguna cosa maca que només entengueu vosaltres dos.',
-              photo: '',
-              displayMode: 'photo',
-            },
-            {
-              id: uid(),
-              title: 'Una foto especial',
-              symbol: '●',
-              color: 'crimson',
-              text: 'Afegeix una foto vostra! Després la podrà veure original o transformada en art ASCII a color.',
-              photo: '',
-              displayMode: 'photo',
-            },
-            {
-              id: uid(),
-              title: 'Un val gratis',
-              symbol: '●',
-              color: 'crimson',
-              text: 'Val per un sopar casolà, manta i pel·lícula triada per tu.',
-              photo: '',
-              displayMode: 'photo',
-            },
+            { id: uid(), title: 'Bola 1', symbol: '●', color: 'crimson', text: '', photo: '', displayMode: 'photo' },
+            { id: uid(), title: 'Bola 2', symbol: '●', color: 'crimson', text: '', photo: '', displayMode: 'photo' },
+            { id: uid(), title: 'Bola 3', symbol: '●', color: 'crimson', text: '', photo: '', displayMode: 'photo' },
           ],
           encMode: 'link',
           secretKey: window.MacoCrypto.generateRandomKey(),
